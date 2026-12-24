@@ -12,6 +12,7 @@ Always align changes with the locked project specifications before editing code:
 - [`docs/PRD.md`](docs/PRD.md) — `v1.0` full-scope product requirements, acceptance criteria, personas, and non-goals.
 - [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) — system architecture, crate graph, STA/MTA concurrency, TOML schemas, Named Pipe IPC `v1`, graphics/flavour pipeline, and security boundaries.
 - [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) — phased vertical-slice milestones, task order, and milestone Definition of Done.
+- [`docs/PROGRESS.md`](docs/PROGRESS.md) — live execution tracker, wave dependencies, GitHub Milestone/Issue links, and PR governance cadence.
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — 120 verified technical decisions and disqualified anti-patterns.
 
 If code and specifications diverge, stop and ask the maintainer rather than silently changing architectural invariants.
@@ -123,10 +124,11 @@ Coding agents frequently operate inside Linux/macOS sandboxes. Follow this stric
 
 ## 8. Agent Definition of Done (Required for Every Task)
 
-Before marking any coding task complete, verify all 5 items:
+Before marking any coding task complete, verify all 6 items:
 
 1. **Invariant Compliance:** Zero violations of the Hard Never-Do List and `#![forbid(unsafe_code)]` boundaries; every new `unsafe` block in OS/GFX crates has RAII cleanup and a `// SAFETY:` comment.
 2. **Localization & Accessibility:** All user-facing UI strings are placed in Project Fluent `.ftl` bundles for **both `en-US` and `id-ID`** (zero hardcoded strings), and new interactive Direct2D elements expose `accesskit` nodes + pass WCAG AA (≥ 4.5:1) contrast checks.
 3. **Automated Tests:** Every new feature or bug fix includes deterministic unit tests (plus WARP snapshot updates when visual output changes, and hostile-script/bounds tests for Luau, `.ijadflavour`, `cfb` Jump Lists, or `ijad-net`).
-4. **Commit & PR Hygiene:** Commit messages follow **Conventional Commits** (`feat(dock): ...`, `fix(zones): ...`, `refactor(gfx): ...`, `docs: ...`, `ci: ...`) and never commit secrets, `.pdb` artifacts, or generated build outputs.
-5. **CI Gates Green:** `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, and `cargo deny check` pass on Windows (`x64` & `ARM64`), or non-Windows execution limits are explicitly disclosed per Section 7.
+4. **Commit & PR Hygiene:** Work follows **1 ticket = 1 atomic branch & PR** (`feat/p<phase>-<num>-<slug>`). Commit messages follow **Conventional Commits** (`feat(dock): ...`, `fix(zones): ...`, `refactor(gfx): ...`, `docs: ...`, `ci: ...`) and never commit secrets, `.pdb` artifacts, or generated build outputs.
+5. **Progress Tracker Sync:** Every ticket PR updates its status row, newly unblocked `READY` downstream tickets, and dashboard totals in [`docs/PROGRESS.md`](docs/PROGRESS.md) and includes `Closes #<issue>` in the PR body to keep GitHub Issues & Milestones synchronized.
+6. **CI Gates Green:** `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, and `cargo deny check` pass on Windows (`x64` & `ARM64`), or non-Windows execution limits are explicitly disclosed per Section 7.
