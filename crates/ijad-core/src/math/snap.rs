@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::geometry::RectDip;
+use crate::domain::geometry::RectDip;
 
 /// Default magnetic snap pull distance in DIPs (`RESEARCH.md` Topic 57).
 pub const DEFAULT_SNAP_THRESHOLD_DIP: f32 = 8.0;

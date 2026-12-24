@@ -9,8 +9,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{CoreError, CoreResult};
-use crate::geometry::{DpiScale, RectDip, RectPx, ScreenEdge};
+use crate::domain::error::{CoreError, CoreResult};
+use crate::domain::geometry::{DpiScale, RectDip, RectPx, ScreenEdge};
 
 const TOPOLOGY_DOMAIN_SEPARATOR: &[u8] = b"ijad:topology:v1:";
 

@@ -1,0 +1,43 @@
+# Graphify exclusion rules for ItsJustADock (gitignore syntax)
+
+# Build outputs & lockfiles
+target/
+Cargo.lock
+**/*.rs.bk
+
+# Generated Graphify outputs (prevent recursive self-indexing)
+graphify-out/
+
+# Native Windows build & packaging artifacts
+*.pdb
+*.exe
+*.dll
+*.lib
+*.exp
+*.obj
+*.ilk
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.cer
+*.pfx
+
+# Binary media, fonts & golden snapshots
+*.woff2
+*.ttf
+*.otf
+*.ico
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Local runtime state, logs & IDE metadata
+*.log
+runtime_state.toml
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

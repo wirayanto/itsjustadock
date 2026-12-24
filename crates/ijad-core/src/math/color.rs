@@ -6,7 +6,7 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{CoreError, CoreResult};
+use crate::domain::error::{CoreError, CoreResult};
 
 /// WCAG 2.1 AA minimum contrast ratio for normal body text (`4.5:1`).
 pub const WCAG_AA_NORMAL_TEXT: f64 = 4.5;
