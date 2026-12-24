@@ -9,6 +9,7 @@
 ## 1. Source-of-Truth Documentation (Read Before Coding)
 
 Always align changes with the locked project specifications before editing code:
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — 5-layer Clean & Hexagonal Architecture boundaries, canonical folder layout, internal crate module conventions, `scripts/check-architecture.py` validator, and Graphify workflow.
 - [`docs/PRD.md`](docs/PRD.md) — `v1.0` full-scope product requirements, acceptance criteria, personas, and non-goals.
 - [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) — system architecture, crate graph, STA/MTA concurrency, TOML schemas, Named Pipe IPC `v1`, graphics/flavour pipeline, and security boundaries.
 - [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) — phased vertical-slice milestones, task order, and milestone Definition of Done.

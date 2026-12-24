@@ -5,8 +5,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::color::Rgba8;
-use crate::error::{CoreError, CoreResult};
+use crate::domain::error::{CoreError, CoreResult};
+use crate::math::color::Rgba8;
 
 /// Top-level feature modules orchestrated lazily by the Core Runner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

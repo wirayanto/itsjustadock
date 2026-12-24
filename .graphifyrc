@@ -1,0 +1,12 @@
+# Graphify project configuration for ItsJustADock
+# See: https://github.com/Graphify-Labs/graphify
+
+# Cap interactive HTML visualization node count for fast rendering
+viz_node_limit=5000
+
+# Default query traversal budget and hop depth
+query_budget=2500
+query_depth=2
+
+# Parse Luau desktop widget scripts (.luau) with tree-sitter Lua AST
+language.luau=lua

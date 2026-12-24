@@ -23,6 +23,9 @@
 *.log
 runtime_state.toml
 
+# Graphify generated knowledge graph outputs (rebuilt locally via git hooks / scripts)
+graphify-out/
+
 # Editors & OS metadata
 .DS_Store
 Thumbs.db
