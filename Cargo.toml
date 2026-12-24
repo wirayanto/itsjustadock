@@ -25,6 +25,12 @@ license = "MPL-2.0"
 repository = "https://github.com/wirayanto/itsjustadock"
 authors = ["ItsJustADock Contributors"]
 
+[workspace.dependencies]
+blake3 = { version = "1.8", features = ["pure"] }
+jiff = { version = "1.1", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 
