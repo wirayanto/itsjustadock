@@ -1,0 +1,13 @@
+[package]
+name = "ijad-zones"
+description = "Out-of-process Desktop Zones virtual model, auto-routing rules, anti-hydration policy, and state machines"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

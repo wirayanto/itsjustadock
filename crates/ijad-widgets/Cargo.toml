@@ -1,0 +1,13 @@
+[package]
+name = "ijad-widgets"
+description = "Built-in desktop widgets, 5-layer Luau sandbox, hybrid Taffy/Canvas command bridge, and typings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

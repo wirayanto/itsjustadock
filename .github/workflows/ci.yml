@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            arch: arm64
+            target: aarch64-pc-windows-msvc
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Verify toolchain and host target
+        shell: pwsh
+        run: |
+          $rustcInfo = rustc --version --verbose
+          $rustcInfo
+          cargo --version
+          if (-not ($rustcInfo -match "host:\s+${{ matrix.target }}")) {
+            Write-Error "Expected host '${{ matrix.target }}' in rustc --version --verbose output."
+            exit 1
+          }
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: Check formatting (cargo fmt)
+        shell: pwsh
+        run: cargo fmt --all -- --check
+
+      - name: Lint workspace (cargo clippy)
+        shell: pwsh
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Check Store feature flag (--features store-build)
+        shell: pwsh
+        run: cargo check -p itsjustadock -p itsjustadock-settings --features store-build --locked
+
+      - name: Run workspace tests (cargo test)
+        shell: pwsh
+        run: cargo test --workspace --locked
+
+      - name: Verify release profile build
+        shell: pwsh
+        run: cargo build --workspace --release --locked
+
+      - name: Audit licenses and advisories (cargo deny)
+        shell: pwsh
+        run: cargo deny check

@@ -1,0 +1,13 @@
+[package]
+name = "ijad-flavour"
+description = "Multi-HIG flavour cascade, G2 squircle geometry, built-in presets, and .ijadflavour validation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

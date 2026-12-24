@@ -1,0 +1,13 @@
+[package]
+name = "ijad-config"
+description = "Portable and machine-local TOML configuration schemas, comment-preserving atomic saves, and sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

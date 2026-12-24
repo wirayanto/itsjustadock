@@ -1,0 +1,32 @@
+ItsJustADock
+Copyright (c) 2026 ItsJustADock Contributors
+
+This software is licensed under the Mozilla Public License, v. 2.0 (MPL-2.0).
+A copy of the license is included in the LICENSE file distributed with this
+software, or available online at:
+
+    https://mozilla.org/MPL/2.0/
+
+Source Code Availability
+------------------------
+The source code for ItsJustADock is publicly available at:
+
+    https://github.com/wirayanto/itsjustadock
+
+Third-Party Components & Assets
+-------------------------------
+ItsJustADock is built exclusively with MPL-2.0-compatible open-source crates
+and assets (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib,
+Unicode-3.0, CC0-1.0, Unlicense, MPL-2.0, and SIL OFL 1.1).
+
+Release packages include full third-party attribution notices for bundled
+libraries, fonts (Inter, Noto Sans, JetBrains Mono under SIL OFL 1.1), and UI
+glyph sets (Fluent UI System Icons under MIT, Lucide Icons under ISC) in
+THIRD_PARTY_NOTICES.txt.
+
+Trademark Notice
+----------------
+ItsJustADock is an independent open-source project and is not affiliated with,
+endorsed by, or sponsored by Microsoft Corporation or any other operating
+system vendor. Windows and Windows 11 are registered trademarks of Microsoft
+Corporation.

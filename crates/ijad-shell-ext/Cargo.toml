@@ -1,0 +1,17 @@
+[package]
+name = "ijad-shell-ext"
+description = "Ultra-thin IExplorerCommand COM shell extension proxy forwarding paths over Named Pipe IPC"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "ijad_shell_ext"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+[package]
+name = "itsjustadock-settings"
+description = "Isolated native WinUI 3 Settings UI process for ItsJustADock"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[features]
+default = []
+# Compiles out non-Store update checks for Microsoft Store MSIX packaging.
+store-build = []
+
+[[bin]]
+name = "itsjustadock-settings"
+path = "src/main.rs"
+
+[lints]
+workspace = true
