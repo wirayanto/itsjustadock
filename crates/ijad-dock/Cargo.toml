@@ -1,0 +1,13 @@
+[package]
+name = "ijad-dock"
+description = "Multi-monitor dock logic, running matcher state machine, stacks, auto de-float, and jump list parser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "ijad-databus"
+description = "Reference-counted Pub-Sub sensor bus, user-mode telemetry collectors, SMTC, and WASAPI FFT"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

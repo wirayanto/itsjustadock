@@ -1,0 +1,7 @@
+# Cargo 1.100+ supply-chain cooldown (7 days)
+# Newly published crate versions younger than 7 days are ignored during
+# dependency resolution while existing Cargo.lock entries remain pinned.
+# To intentionally override for an urgent security patch:
+#   CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate> --precise <version>
+[registry]
+global-min-publish-age = "7 days"

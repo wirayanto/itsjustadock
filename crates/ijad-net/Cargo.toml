@@ -1,0 +1,13 @@
+[package]
+name = "ijad-net"
+description = "Host-mediated HTTPS policy engine, RSS/Atom feed parser, ICS calendar parser, and weather adapter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true

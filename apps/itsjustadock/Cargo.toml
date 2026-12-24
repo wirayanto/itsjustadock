@@ -1,0 +1,22 @@
+[package]
+name = "itsjustadock"
+description = "ItsJustADock Core Runner — native Windows 11 Dock, Desktop Zones, and Widgets engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[features]
+default = []
+# Compiles out non-Store update checks for Microsoft Store MSIX packaging.
+store-build = []
+
+[[bin]]
+name = "itsjustadock"
+path = "src/main.rs"
+
+[lints]
+workspace = true
