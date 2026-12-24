@@ -9,5 +9,11 @@ repository.workspace = true
 authors.workspace = true
 publish = false
 
+[dependencies]
+ijad-core = { path = "../ijad-core" }
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
 [lints]
 workspace = true
