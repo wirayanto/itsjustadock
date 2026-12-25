@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Q&A, Ideas & Showcase (GitHub Discussions)
+    url: https://github.com/wirayanto/itsjustadock/discussions
+    about: Ask questions, brainstorm feature ideas, or share custom Luau widgets and .ijadflavour themes.
+  - name: Check the v1.0.0 Roadmap & Progress
+    url: https://github.com/wirayanto/itsjustadock/blob/main/docs/PROGRESS.md
+    about: See all 54 planned tickets across Phase 0 through Phase 5 before filing a new request.

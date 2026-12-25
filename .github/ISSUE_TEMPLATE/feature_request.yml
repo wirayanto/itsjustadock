@@ -1,0 +1,61 @@
+name: Feature Request
+description: Propose a new capability, workflow improvement, widget, or Flavour enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing an idea to improve ItsJustADock!
+
+        Before submitting, please check [`docs/PROGRESS.md`](https://github.com/wirayanto/itsjustadock/blob/main/docs/PROGRESS.md) and existing issues to see if the capability is already planned for `v1.0.0`. For early brainstorming or general questions, feel free to start a thread in [GitHub Discussions](https://github.com/wirayanto/itsjustadock/discussions).
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Target Area / Module
+      options:
+        - Core Runner / System Tray / Hotkeys / Sync
+        - Multi-Monitor Dock
+        - Desktop Zones / Folder Portals
+        - Widgets / Shared Data Bus / Luau Scripting API
+        - Multi-HIG Desktop Flavours / Themes
+        - Settings UI (WinUI 3)
+        - Explorer Integration / Packaging
+        - Accessibility / Localization
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What Problem Does This Solve?
+      description: Describe the workflow friction or unmet need you are experiencing on Windows 11.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this feature working.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (optional)
+      description: Have you tried any workarounds, Luau widgets, or alternative designs?
+
+  - type: checkboxes
+    id: alignment
+    attributes:
+      label: Architectural Alignment
+      description: ItsJustADock maintains strict safety and privacy boundaries.
+      options:
+        - label: I checked `docs/PROGRESS.md` and existing issues to verify this is not already tracked.
+          required: true
+        - label: This proposal does not require `explorer.exe` DLL injection, global low-level mouse/keyboard hooks, Ring-0 kernel drivers, or background telemetry.
+          required: false
