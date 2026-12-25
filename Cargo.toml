@@ -32,6 +32,7 @@ ijad-flavour = { path = "crates/ijad-flavour", version = "0.1.0" }
 jiff = { version = "1.1", features = ["serde"] }
 notify = { version = "9.0", default-features = false }
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 thiserror = "2.0"
 toml = "1.2"
 toml_edit = "0.25"
