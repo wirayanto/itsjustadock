@@ -368,8 +368,12 @@ mod win {
             if immediate == 0 {
                 // SAFETY: Reads calling thread's Win32 last-error code.
                 let err_code = unsafe { GetLastError() };
-                if err_code == ERROR_PIPE_CONNECTED as u32 {
-                    // Client connected between `CreateNamedPipeW` and `ConnectNamedPipe`.
+                if err_code == ERROR_PIPE_CONNECTED as u32 || err_code == ERROR_NO_DATA as u32 {
+                    // `ERROR_PIPE_CONNECTED`: client connected between `CreateNamedPipeW`
+                    // and `ConnectNamedPipe`.
+                    // `ERROR_NO_DATA`: short-lived client (e.g., ShellExt or CLI forwarder)
+                    // connected, wrote buffered frame(s), and closed before `ConnectNamedPipe`
+                    // ran; unread bytes remain available via `ReadFile` until EOF.
                 } else if err_code == ERROR_IO_PENDING as u32 {
                     let signaled = self
                         .connect_event

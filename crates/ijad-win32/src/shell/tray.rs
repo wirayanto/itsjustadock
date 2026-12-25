@@ -246,7 +246,17 @@ mod win {
         /// Re-adds the tray icon and restores `NOTIFYICON_VERSION_4` after
         /// receiving a `"TaskbarCreated"` broadcast (for example, when
         /// `explorer.exe` restarts).
+        ///
+        /// Performs a best-effort `NIM_DELETE` first so duplicate `TaskbarCreated`
+        /// broadcasts (where the existing `(hWnd, uID)` icon was not destroyed by
+        /// Shell) remain idempotent instead of failing `NIM_ADD` with `E_FAIL`.
         pub fn recreate_after_taskbar_created(&mut self) -> Win32Result<()> {
+            let mut delete_data = self.build_base_data();
+            // SAFETY: Best-effort removal of any lingering icon for `(hWnd, uID)`
+            // before re-adding; harmless no-op if Explorer discarded all icons.
+            unsafe {
+                let _ = Shell_NotifyIconW(NIM_DELETE as u32, &mut delete_data);
+            }
             self.registered = false;
             self.add_and_set_version()
         }
