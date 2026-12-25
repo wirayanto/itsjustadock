@@ -15,7 +15,8 @@
 [Roadmap](#development-status--roadmap) ·
 [Architecture](#architecture--tech-stack) ·
 [Building](#building--testing) ·
-[Documentation](#documentation-index)
+[Documentation](#documentation-index) ·
+[Feedback & Support](#bug-reports-feature-requests--diagnostics)
 
 > [!NOTE]
 > **Active Pre-Alpha Development:** ItsJustADock is currently in **Phase 0 (`6 / 9` tickets complete; `6 / 54` toward `v1.0.0`)**. Core pure-logic and Win32 foundation crates are implemented and verified under dual-arch (`x64` & `ARM64`) Windows CI, while the full runnable Dock, Zones, Widgets, and WinUI 3 Settings releases are being built sequentially. Track live progress in [`docs/PROGRESS.md`](docs/PROGRESS.md).
@@ -208,6 +209,17 @@ cargo deny check
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | 120 verified technical decisions and disqualified Windows anti-patterns |
 | [`docs/adr/README.md`](docs/adr/README.md) | Architecture Decision Records (ADRs) |
 | [`AGENTS.md`](AGENTS.md) | Engineering guardrails, locked stack contract, and CI Definition of Done for contributors & agents |
+
+---
+
+## Bug Reports, Feature Requests & Diagnostics
+
+Because ItsJustADock enforces **zero background telemetry** and never auto-uploads crash dumps, all feedback and troubleshooting stay **100% user-initiated**:
+
+- **Report a Bug:** Open a structured [Bug Report](https://github.com/wirayanto/itsjustadock/issues/new?template=bug_report.yml) with your Windows 11 build, architecture (`x64`/`ARM64`), affected module, and reproduction steps.
+- **Request a Feature:** Check [`docs/PROGRESS.md`](docs/PROGRESS.md) first to see if it is already planned for `v1.0.0`, then submit a [Feature Request](https://github.com/wirayanto/itsjustadock/issues/new?template=feature_request.yml).
+- **Questions, Ideas & Community Showcase:** Start a thread in [GitHub Discussions](https://github.com/wirayanto/itsjustadock/discussions) to brainstorm workflows, ask setup questions, or share custom Luau widgets and `.ijadflavour` packs.
+- **Local Diagnostics Without Tracking:** Core Runner writes local rolling logs (`tracing` + `tracing-appender`), supports a `--debug-overlay` HUD, and exposes user-controlled diagnostics under **Settings → About & Diagnostics** (so you can inspect, redact, and attach local logs to an issue only when you choose to).
 
 ---
 
