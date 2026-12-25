@@ -93,7 +93,7 @@ flowchart LR
 | **`P0-05`** | [#7](https://github.com/wirayanto/itsjustadock/issues/7) | `W2` | `ijad-ipc` | `P0-02` | `T1` | `DONE` | [#61](https://github.com/wirayanto/itsjustadock/pull/61) (`f1964a8`) | Implement ijad-ipc protocol v1 JSON schema & 4-byte framing codec |
 | **`P0-06`** | [#8](https://github.com/wirayanto/itsjustadock/issues/8) | `W3` | `ijad-win32` | `P0-05` | `T2` | `DONE` | [#62](https://github.com/wirayanto/itsjustadock/pull/62) (`1ddebd2`) | Implement ijad-win32 RAII wrappers: SDDL Named Pipe, DPI, EDID, Tray & Hotkeys |
 | **`P0-07`** | [#9](https://github.com/wirayanto/itsjustadock/issues/9) | `W4` | `ijad-win32` | `P0-06` | `T2` | `DONE` | [#64](https://github.com/wirayanto/itsjustadock/pull/64) (`9834898`) | Implement ijad-win32 SetWinEventHook Fullscreen Auto-Pause & OS appearance listener |
-| **`P0-08`** | [#10](https://github.com/wirayanto/itsjustadock/issues/10) | `W4` | `ijad-gfx` | `P0-03`, `P0-06` | `T2` | `DONE` | `feat/p0-08-ijad-gfx` | Implement ijad-gfx HostBackdrop, Direct2D/Taffy, device-loss recovery, WARP & AccessKit |
+| **`P0-08`** | [#10](https://github.com/wirayanto/itsjustadock/issues/10) | `W4` | `ijad-gfx` | `P0-03`, `P0-06` | `T2` | `DONE` | [#65](https://github.com/wirayanto/itsjustadock/pull/65) | Implement ijad-gfx HostBackdrop, Direct2D/Taffy, device-loss recovery, WARP & AccessKit |
 | **`P0-09`** | [#11](https://github.com/wirayanto/itsjustadock/issues/11) | `W5` | `apps/itsjustadock` | `P0-04`, `P0-07`, `P0-08` | `T2/T3` | `READY` | — | Implement Core Runner tray app, lazy ModuleRuntime, i18n (.ftl) & --debug-overlay |
 
 ### Phase 1 — Multi-Monitor Independent Dock MVP (`v0.2.0-alpha`) · [Milestone #2](https://github.com/wirayanto/itsjustadock/milestone/2)
