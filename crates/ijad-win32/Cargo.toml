@@ -9,5 +9,21 @@ repository.workspace = true
 authors.workspace = true
 publish = false
 
+[dependencies]
+ijad-core.workspace = true
+ijad-ipc.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-core.workspace = true
+windows-future.workspace = true
+windows-link.workspace = true
+windows-registry.workspace = true
+windows-result.workspace = true
+windows-strings.workspace = true
+
+[dev-dependencies]
+windows-bindgen.workspace = true
+
 [lints]
 workspace = true

@@ -29,6 +29,7 @@ authors = ["ItsJustADock Contributors"]
 blake3 = { version = "1.8", features = ["pure"] }
 ijad-core = { path = "crates/ijad-core", version = "0.1.0" }
 ijad-flavour = { path = "crates/ijad-flavour", version = "0.1.0" }
+ijad-ipc = { path = "crates/ijad-ipc", version = "0.1.0" }
 jiff = { version = "1.1", features = ["serde"] }
 notify = { version = "9.0", default-features = false }
 serde = { version = "1.0", features = ["derive"] }
@@ -36,6 +37,13 @@ serde_json = "1.0"
 thiserror = "2.0"
 toml = "1.2"
 toml_edit = "0.25"
+windows-bindgen = "0.101"
+windows-core = { version = "0.101", default-features = false, features = ["std"] }
+windows-future = "0.101"
+windows-link = "0.101"
+windows-registry = "0.101"
+windows-result = "0.101"
+windows-strings = "0.101"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
