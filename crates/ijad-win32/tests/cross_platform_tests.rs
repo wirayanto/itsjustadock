@@ -8,19 +8,37 @@
 
 use std::path::Path;
 
-use ijad_core::{DpiScale, HotkeyBinding, MonitorKey, RectPx, TopologyFingerprint, WindowId};
+use ijad_core::{
+    DpiScale, HighContrastPalette, HotkeyBinding, MonitorInfo, MonitorKey, OsAppearanceState,
+    RectPx, ResolvedColorMode, Rgba8, ScreenEdge, TopologyFingerprint, WindowId,
+};
 use ijad_ipc::IpcEndpointConfig;
 use ijad_win32::{
-    AutoStartState, DEFAULT_MAX_PIPE_INSTANCES, DEFAULT_PIPE_BUFFER_BYTES,
-    DEFAULT_TRAY_CALLBACK_MESSAGE, DisplayTopologySnapshot, EdidTargetRecord, GdiMonitorRecord,
-    HotkeyConflictInfo, NamedPipeConfig, PORTABLE_FLAG_FILE, PackagingKind,
+    AppearanceChangeReason, AppearanceTracker, AppearanceWindowMessageKind, AutoStartState,
+    DEFAULT_MAX_PIPE_INSTANCES, DEFAULT_PIPE_BUFFER_BYTES, DEFAULT_TRAY_CALLBACK_MESSAGE,
+    DEFAULT_WINDOWS_ACCENT, DWM_CLOAKED_APP_BIT, DWM_CLOAKED_INHERITED_BIT, DWM_CLOAKED_SHELL_BIT,
+    DisplayTopologySnapshot, EdidTargetRecord, FullscreenEvaluationConfig, FullscreenReason,
+    FullscreenTracker, GdiMonitorRecord, HotkeyConflictInfo, NamedPipeConfig,
+    ObservedWindowSnapshot, PORTABLE_FLAG_FILE, PackagingKind, RawOsAppearanceInputs, RawSysColors,
     SINGLE_INSTANCE_MUTEX_PREFIX, TRAY_TOOLTIP_CAPACITY, TrayCallbackEvent, TrayCallbackKind,
-    TrayIconConfig, WIN32_MOD_ALT, WIN32_MOD_CONTROL, WIN32_MOD_NOREPEAT, WIN32_MOD_SHIFT,
-    WIN32_MOD_WIN, Win32Error, build_run_command_line, canonicalize_sid, catch_ffi_panic,
-    classify_packaging, extract_command_line_executable, format_win32_command_line,
-    from_wide_null_terminated, map_key_name_to_vk, merge_monitor_snapshots, mutex_name_for_sid,
-    owner_only_sddl_for_sid, to_wide_null, translate_hotkey_binding, validate_mutex_name,
-    validate_pipe_path, write_wide_truncating,
+    TrayIconConfig, UserNotificationState, WIN32_CHILDID_SELF, WIN32_EVENT_OBJECT_CREATE,
+    WIN32_EVENT_OBJECT_HIDE, WIN32_EVENT_OBJECT_LOCATIONCHANGE, WIN32_EVENT_SYSTEM_FOREGROUND,
+    WIN32_EVENT_SYSTEM_MINIMIZEEND, WIN32_EVENT_SYSTEM_MINIMIZESTART,
+    WIN32_EVENT_SYSTEM_MOVESIZEEND, WIN32_HCF_HIGHCONTRASTON, WIN32_MOD_ALT, WIN32_MOD_CONTROL,
+    WIN32_MOD_NOREPEAT, WIN32_MOD_SHIFT, WIN32_MOD_WIN, WIN32_OBJID_WINDOW,
+    WIN32_PBT_POWERSETTINGCHANGE, WIN32_WINEVENT_OUTOFCONTEXT, WIN32_WINEVENT_SKIPOWNPROCESS,
+    WIN32_WM_DWMCOLORIZATIONCOLORCHANGED, WIN32_WM_POWERBROADCAST, WIN32_WM_SETTINGCHANGE,
+    WIN32_WM_SYSCOLORCHANGE, WIN32_WM_THEMECHANGED, Win32Error, WinEventObserverConfig,
+    WinEventRange, WindowEventKind, build_run_command_line, canonicalize_sid, catch_ffi_panic,
+    classify_appearance_window_message, classify_packaging, covers_monitor,
+    evaluate_hybrid_fullscreen, extract_command_line_executable, format_win32_command_line,
+    from_wide_null_terminated, has_intellihide_overlap, is_desktop_shell_class,
+    is_ignored_system_class, is_relevant_setting_change_section, is_ui_color_light,
+    is_window_cloaked, is_window_eligible_for_fullscreen, is_window_eligible_for_observation,
+    map_key_name_to_vk, merge_monitor_snapshots, mutex_name_for_sid, owner_only_sddl_for_sid,
+    parse_power_saving_status_payload, resolve_os_appearance, rgba_from_abgr_accent,
+    rgba_from_colorref, should_breeze_defloat, should_dispatch_window_event, to_wide_null,
+    translate_hotkey_binding, validate_mutex_name, validate_pipe_path, write_wide_truncating,
 };
 
 const SAMPLE_SID: &str = "S-1-5-21-3623811015-3361044348-30300820-1013";
@@ -440,4 +458,638 @@ fn hotkey_translation_maps_default_chords_function_keys_and_rejects_unknown() {
     assert_eq!(ipc.action, "toggle_dock");
     assert_eq!(ipc.binding, "Win+Alt+D");
     assert_eq!(ipc.reason, "already registered by another application");
+}
+
+// ---------------------------------------------------------------------------
+// P0-07: Hybrid Per-Monitor Fullscreen, Cloak Filtering & Shared Consumers
+// ---------------------------------------------------------------------------
+
+fn sample_dual_monitors() -> Vec<MonitorInfo> {
+    let Ok(m1) = MonitorKey::new("EDID:PRIMARY_4K") else {
+        unreachable!("hardcoded valid MonitorKey")
+    };
+    let Ok(m2) = MonitorKey::new("EDID:SECONDARY_1080P") else {
+        unreachable!("hardcoded valid MonitorKey")
+    };
+    vec![
+        MonitorInfo {
+            key: m1,
+            friendly_name: "Primary 4K".to_owned(),
+            is_primary: true,
+            bounds_px: RectPx::new(0, 0, 3840, 2160),
+            work_area_px: RectPx::new(0, 0, 3840, 2088),
+            dpi: DpiScale::from_dpi(144),
+        },
+        MonitorInfo {
+            key: m2,
+            friendly_name: "Secondary 1080p".to_owned(),
+            is_primary: false,
+            bounds_px: RectPx::new(3840, 0, 5760, 1080),
+            work_area_px: RectPx::new(3840, 0, 5760, 1040),
+            dpi: DpiScale::from_dpi(96),
+        },
+    ]
+}
+
+fn sample_window(
+    hwnd: u64,
+    pid: u32,
+    class_name: &str,
+    bounds: RectPx,
+    monitor_key: Option<&MonitorKey>,
+) -> ObservedWindowSnapshot {
+    ObservedWindowSnapshot {
+        hwnd: WindowId(hwnd),
+        process_id: pid,
+        class_name: class_name.to_owned(),
+        process_name: None,
+        visible: true,
+        minimized: false,
+        maximized: false,
+        cloaked: 0,
+        is_tool_window: false,
+        extended_frame_bounds: bounds,
+        monitor_key: monitor_key.cloned(),
+        is_foreground: false,
+    }
+}
+
+#[test]
+fn fullscreen_cloak_self_tool_and_shell_class_filtering() {
+    let monitors = sample_dual_monitors();
+    let cfg = FullscreenEvaluationConfig::new(9000).with_ignored_window(WindowId(777));
+
+    assert!(is_desktop_shell_class("Progman"));
+    assert!(is_desktop_shell_class("workerw"));
+    assert!(!is_desktop_shell_class("Shell_TrayWnd"));
+    assert!(is_ignored_system_class("Shell_TrayWnd"));
+    assert!(is_ignored_system_class("Shell_SecondaryTrayWnd"));
+    assert!(!is_ignored_system_class("Chrome_WidgetWin_1"));
+
+    assert!(!is_window_cloaked(0));
+    assert!(is_window_cloaked(DWM_CLOAKED_APP_BIT));
+    assert!(is_window_cloaked(DWM_CLOAKED_SHELL_BIT));
+    assert!(is_window_cloaked(DWM_CLOAKED_INHERITED_BIT));
+
+    let full_primary = monitors[0].bounds_px;
+    let m1 = &monitors[0].key;
+
+    let mut progman = sample_window(1, 100, "Progman", full_primary, Some(m1));
+    progman.is_foreground = true;
+
+    let workerw = sample_window(2, 100, "WorkerW", full_primary, Some(m1));
+    let taskbar = sample_window(3, 100, "Shell_TrayWnd", full_primary, Some(m1));
+    let self_win = sample_window(4, 9000, "ItsJustADock.Overlay", full_primary, Some(m1));
+    let ignored_hwnd = sample_window(777, 200, "CustomOverlay", full_primary, Some(m1));
+
+    let mut cloaked_vd = sample_window(5, 300, "Chrome_WidgetWin_1", full_primary, Some(m1));
+    cloaked_vd.cloaked = DWM_CLOAKED_SHELL_BIT;
+
+    let mut cloaked_uwp = sample_window(6, 301, "ApplicationFrameWindow", full_primary, Some(m1));
+    cloaked_uwp.cloaked = DWM_CLOAKED_APP_BIT;
+
+    let mut minimized = sample_window(7, 302, "GameWindow", full_primary, Some(m1));
+    minimized.minimized = true;
+
+    let mut hidden = sample_window(8, 303, "GameWindow", full_primary, Some(m1));
+    hidden.visible = false;
+
+    let mut tool_win = sample_window(9, 304, "ScreenOverlay", full_primary, Some(m1));
+    tool_win.is_tool_window = true;
+
+    let windows = vec![
+        progman,
+        workerw,
+        taskbar,
+        self_win,
+        ignored_hwnd,
+        cloaked_vd,
+        cloaked_uwp,
+        minimized,
+        hidden,
+        tool_win,
+    ];
+
+    for w in &windows {
+        assert!(
+            !is_window_eligible_for_observation(w, &cfg),
+            "window {:?} ({}) must be filtered out",
+            w.hwnd,
+            w.class_name
+        );
+        assert!(!is_window_eligible_for_fullscreen(w, &cfg));
+    }
+
+    // Even if `QUNS_BUSY` lingers while focus is on `Progman`, do not falsely pause.
+    let report = evaluate_hybrid_fullscreen(&monitors, &windows, UserNotificationState::Busy, &cfg);
+    assert!(!report.any_active());
+    assert!(!report.is_monitor_fullscreen(m1));
+    assert!(!report.is_monitor_fullscreen(&monitors[1].key));
+}
+
+#[test]
+fn hybrid_per_monitor_fullscreen_isolates_monitors_and_honors_whitelist() {
+    let monitors = sample_dual_monitors();
+    let m1 = &monitors[0].key;
+    let m2 = &monitors[1].key;
+
+    let cfg = FullscreenEvaluationConfig::new(9000)
+        .with_whitelisted_process("obs64.exe")
+        .with_whitelisted_class("WallpaperEngineCanvas")
+        .with_edge_tolerance_px(1);
+
+    // 1. Borderless fullscreen video on Monitor 2 (1 px DPI rounding tolerance):
+    //    Monitor 2 pauses; Monitor 1 stays active/unpaused.
+    let mut browser_m2 = sample_window(
+        101,
+        4000,
+        "Chrome_WidgetWin_1",
+        RectPx::new(3841, 0, 5759, 1080),
+        Some(m2),
+    );
+    browser_m2.is_foreground = true;
+
+    assert!(covers_monitor(
+        browser_m2.extended_frame_bounds,
+        monitors[1].bounds_px,
+        cfg.edge_tolerance_px
+    ));
+    assert!(!covers_monitor(
+        browser_m2.extended_frame_bounds,
+        monitors[1].bounds_px,
+        0
+    ));
+
+    let report = evaluate_hybrid_fullscreen(
+        &monitors,
+        &[browser_m2.clone()],
+        UserNotificationState::AcceptsNotifications,
+        &cfg,
+    );
+    assert!(report.any_active());
+    assert!(!report.is_monitor_fullscreen(m1));
+    assert!(report.is_monitor_fullscreen(m2));
+    assert_eq!(
+        report.state_for(m2).unwrap().reason,
+        FullscreenReason::GeometricBorderless
+    );
+    assert_eq!(
+        report.state_for(m2).unwrap().trigger_window,
+        Some(WindowId(101))
+    );
+
+    // 2. Exclusive D3D + geometric coverage on Monitor 2 -> `FullscreenReason::Both`.
+    let report_both = evaluate_hybrid_fullscreen(
+        &monitors,
+        &[browser_m2],
+        UserNotificationState::RunningD3dFullScreen,
+        &cfg,
+    );
+    assert!(!report_both.is_monitor_fullscreen(m1));
+    assert!(report_both.is_monitor_fullscreen(m2));
+    assert_eq!(
+        report_both.state_for(m2).unwrap().reason,
+        FullscreenReason::Both
+    );
+
+    // 3. Exclusive D3D / Presentation Mode with no mapped foreground HWND -> primary fallback.
+    let report_pres = evaluate_hybrid_fullscreen(
+        &monitors,
+        &[],
+        UserNotificationState::PresentationMode,
+        &cfg,
+    );
+    assert!(report_pres.is_monitor_fullscreen(m1));
+    assert!(!report_pres.is_monitor_fullscreen(m2));
+    assert_eq!(
+        report_pres.state_for(m1).unwrap().reason,
+        FullscreenReason::UserNotificationState
+    );
+
+    // 4. Whitelisted process (`OBS64.EXE`, case-insensitive) covering Monitor 1
+    //    must NOT trigger fullscreen auto-pause even with `QUNS_BUSY`.
+    let mut obs = sample_window(
+        102,
+        5000,
+        "Qt653QWindowIcon",
+        monitors[0].bounds_px,
+        Some(m1),
+    );
+    obs.process_name = Some("OBS64.EXE".to_owned());
+    obs.is_foreground = true;
+
+    let report_whitelisted =
+        evaluate_hybrid_fullscreen(&monitors, &[obs], UserNotificationState::Busy, &cfg);
+    assert!(!report_whitelisted.any_active());
+
+    // 5. Whitelisted class covering Monitor 2 must also be exempted.
+    let wallpaper_app = sample_window(
+        103,
+        5001,
+        "wallpaperenginecanvas",
+        monitors[1].bounds_px,
+        Some(m2),
+    );
+    let report_cls = evaluate_hybrid_fullscreen(
+        &monitors,
+        &[wallpaper_app],
+        UserNotificationState::AcceptsNotifications,
+        &cfg,
+    );
+    assert!(!report_cls.any_active());
+}
+
+#[test]
+fn fullscreen_tracker_emits_only_transitions_and_resumes_unplugged_monitors() {
+    let monitors = sample_dual_monitors();
+    let m1 = monitors[0].key.clone();
+    let m2 = monitors[1].key.clone();
+    let cfg = FullscreenEvaluationConfig::new(9000);
+    let mut tracker = FullscreenTracker::new();
+
+    // Initial idle state emits no transitions.
+    let idle = evaluate_hybrid_fullscreen(
+        &monitors,
+        &[],
+        UserNotificationState::AcceptsNotifications,
+        &cfg,
+    );
+    assert!(tracker.update(&idle).is_empty());
+    assert!(!tracker.any_fullscreen());
+
+    // Monitor 2 enters fullscreen -> exactly 1 transition.
+    let game_m2 = sample_window(200, 6000, "UnrealWindow", monitors[1].bounds_px, Some(&m2));
+    let active_m2 = evaluate_hybrid_fullscreen(
+        &monitors,
+        &[game_m2],
+        UserNotificationState::AcceptsNotifications,
+        &cfg,
+    );
+    let t1 = tracker.update(&active_m2);
+    assert_eq!(t1.len(), 1);
+    assert_eq!(t1[0].monitor_key, m2);
+    assert!(t1[0].active);
+    assert!(tracker.any_fullscreen());
+    assert!(!tracker.is_monitor_fullscreen(&m1));
+    assert!(tracker.is_monitor_fullscreen(&m2));
+
+    // Repeated identical evaluation emits 0 transitions (anti-churn).
+    assert!(tracker.update(&active_m2).is_empty());
+
+    // Unplugging Monitor 2 while fullscreen emits `active = false` so timers resume.
+    let only_m1 = evaluate_hybrid_fullscreen(
+        &monitors[..1],
+        &[],
+        UserNotificationState::AcceptsNotifications,
+        &cfg,
+    );
+    let t2 = tracker.update(&only_m1);
+    assert_eq!(t2.len(), 1);
+    assert_eq!(t2[0].monitor_key, m2);
+    assert!(!t2[0].active);
+    assert!(!tracker.any_fullscreen());
+}
+
+#[test]
+fn shared_observer_intellihide_and_breeze_auto_defloat_consumers() {
+    let monitors = sample_dual_monitors();
+    let m1 = &monitors[0];
+    let cfg = FullscreenEvaluationConfig::new(9000);
+    let bottom_dock_rect = RectPx::new(1420, 2000, 2420, 2080);
+
+    // Floating centered window does not overlap dock and does not trigger Breeze Auto De-Float.
+    let floating = sample_window(
+        300,
+        7000,
+        "Notepad",
+        RectPx::new(500, 300, 1500, 1200),
+        Some(&m1.key),
+    );
+    assert!(!has_intellihide_overlap(
+        std::slice::from_ref(&floating),
+        bottom_dock_rect,
+        &m1.key,
+        &cfg
+    ));
+    assert!(!should_breeze_defloat(
+        &[floating],
+        m1,
+        ScreenEdge::Bottom,
+        &cfg
+    ));
+
+    // Overlapping window triggers Intellihide; cloaked copy does not.
+    let overlapping = sample_window(
+        301,
+        7001,
+        "Notepad",
+        RectPx::new(1200, 1500, 2200, 2050),
+        Some(&m1.key),
+    );
+    assert!(has_intellihide_overlap(
+        std::slice::from_ref(&overlapping),
+        bottom_dock_rect,
+        &m1.key,
+        &cfg
+    ));
+    let mut cloaked_overlap = overlapping;
+    cloaked_overlap.cloaked = DWM_CLOAKED_SHELL_BIT;
+    assert!(!has_intellihide_overlap(
+        &[cloaked_overlap],
+        bottom_dock_rect,
+        &m1.key,
+        &cfg
+    ));
+
+    // Maximized window on Monitor 1 triggers Breeze Auto De-Float on any edge.
+    let mut maximized = sample_window(
+        302,
+        7002,
+        "Code",
+        RectPx::new(0, 0, 3840, 2088),
+        Some(&m1.key),
+    );
+    maximized.maximized = true;
+    assert!(should_breeze_defloat(
+        &[maximized],
+        m1,
+        ScreenEdge::Bottom,
+        &cfg
+    ));
+
+    // Half-screen window snapped to the right edge triggers Breeze Auto De-Float
+    // on Right and Bottom edges, but NOT on the Left edge.
+    let right_snapped = sample_window(
+        303,
+        7003,
+        "Code",
+        RectPx::new(1920, 0, 3840, 2088),
+        Some(&m1.key),
+    );
+    assert!(should_breeze_defloat(
+        std::slice::from_ref(&right_snapped),
+        m1,
+        ScreenEdge::Right,
+        &cfg
+    ));
+    assert!(should_breeze_defloat(
+        std::slice::from_ref(&right_snapped),
+        m1,
+        ScreenEdge::Bottom,
+        &cfg
+    ));
+    assert!(!should_breeze_defloat(
+        &[right_snapped],
+        m1,
+        ScreenEdge::Left,
+        &cfg
+    ));
+}
+
+#[test]
+fn win_event_config_ranges_flags_and_o1_callback_prefilter() {
+    let default_cfg = WinEventObserverConfig::default();
+    assert_eq!(
+        default_cfg.win32_flags(),
+        WIN32_WINEVENT_OUTOFCONTEXT | WIN32_WINEVENT_SKIPOWNPROCESS
+    );
+    assert_eq!(
+        default_cfg.hook_ranges(),
+        vec![
+            WinEventRange::single(WIN32_EVENT_SYSTEM_FOREGROUND),
+            WinEventRange::single(WIN32_EVENT_SYSTEM_MOVESIZEEND),
+            WinEventRange::new(
+                WIN32_EVENT_SYSTEM_MINIMIZESTART,
+                WIN32_EVENT_SYSTEM_MINIMIZEEND
+            ),
+            WinEventRange::single(WIN32_EVENT_OBJECT_LOCATIONCHANGE),
+        ]
+    );
+
+    let with_lifecycle = default_cfg
+        .with_lifecycle_events(true)
+        .with_skip_own_process(false);
+    assert_eq!(with_lifecycle.win32_flags(), WIN32_WINEVENT_OUTOFCONTEXT);
+    assert_eq!(with_lifecycle.hook_ranges().len(), 5);
+    assert!(with_lifecycle.hook_ranges().contains(&WinEventRange::new(
+        WIN32_EVENT_OBJECT_CREATE,
+        WIN32_EVENT_OBJECT_HIDE
+    )));
+
+    assert_eq!(
+        WindowEventKind::from_raw(WIN32_EVENT_SYSTEM_FOREGROUND),
+        WindowEventKind::ForegroundChanged
+    );
+    assert_eq!(
+        WindowEventKind::from_raw(WIN32_EVENT_OBJECT_LOCATIONCHANGE),
+        WindowEventKind::LocationChanged
+    );
+
+    // Reject null HWND, caret/cursor object IDs, and child IDs in O(1).
+    assert!(!should_dispatch_window_event(
+        0,
+        WIN32_OBJID_WINDOW,
+        WIN32_CHILDID_SELF,
+        WindowEventKind::ForegroundChanged,
+        true,
+        true
+    ));
+    assert!(!should_dispatch_window_event(
+        100,
+        -8, // OBJID_CARET
+        WIN32_CHILDID_SELF,
+        WindowEventKind::LocationChanged,
+        true,
+        true
+    ));
+    assert!(!should_dispatch_window_event(
+        100,
+        WIN32_OBJID_WINDOW,
+        3,
+        WindowEventKind::LocationChanged,
+        true,
+        true
+    ));
+
+    // Scoped `EVENT_OBJECT_LOCATIONCHANGE` filters background non-maximized HWNDs.
+    assert!(!should_dispatch_window_event(
+        100,
+        WIN32_OBJID_WINDOW,
+        WIN32_CHILDID_SELF,
+        WindowEventKind::LocationChanged,
+        true,
+        false
+    ));
+    assert!(should_dispatch_window_event(
+        100,
+        WIN32_OBJID_WINDOW,
+        WIN32_CHILDID_SELF,
+        WindowEventKind::LocationChanged,
+        true,
+        true
+    ));
+    assert!(should_dispatch_window_event(
+        100,
+        WIN32_OBJID_WINDOW,
+        WIN32_CHILDID_SELF,
+        WindowEventKind::ForegroundChanged,
+        true,
+        false
+    ));
+}
+
+// ---------------------------------------------------------------------------
+// P0-07: Reactive OS Appearance, High Contrast, Transparency & Battery Saver
+// ---------------------------------------------------------------------------
+
+#[test]
+fn os_appearance_resolution_covers_dark_light_accent_high_contrast_motion_and_power() {
+    // Microsoft `UISettings` light-background formula (`5G + 2R + B > 1024`).
+    assert!(!is_ui_color_light(0, 0, 0));
+    assert!(!is_ui_color_light(32, 32, 32));
+    assert!(is_ui_color_light(255, 255, 255));
+    assert!(is_ui_color_light(243, 243, 243));
+
+    // Win32 COLORREF (0x00BBGGRR) & DWM AccentColor (0xAABBGGRR) byte order.
+    assert_eq!(
+        rgba_from_colorref(0x00D4_7800),
+        Rgba8::rgb(0x00, 0x78, 0xD4)
+    );
+    assert_eq!(
+        rgba_from_abgr_accent(0xFFD4_7800),
+        Rgba8::rgb(0x00, 0x78, 0xD4)
+    );
+
+    // 1. Default empty inputs fall back safely.
+    let fallback = resolve_os_appearance(&RawOsAppearanceInputs::default());
+    assert_eq!(fallback.color_mode, ResolvedColorMode::Dark);
+    assert_eq!(fallback.accent_color, DEFAULT_WINDOWS_ACCENT);
+    assert!(!fallback.high_contrast);
+    assert_eq!(fallback.high_contrast_palette, None);
+    assert!(!fallback.reduced_motion);
+    assert!(fallback.transparency_enabled);
+    assert!(!fallback.battery_saver);
+
+    // 2. Registry + SPI fallbacks when WinRT `UISettings` is absent.
+    let from_registry = resolve_os_appearance(&RawOsAppearanceInputs {
+        registry_apps_use_light_theme: Some(1),
+        dwm_accent_abgr: Some(0xFF42_85F4),
+        spi_client_area_animation: Some(false),
+        registry_enable_transparency: Some(0),
+        battery_saver_flag: Some(1),
+        ..RawOsAppearanceInputs::default()
+    });
+    assert_eq!(from_registry.color_mode, ResolvedColorMode::Light);
+    assert_eq!(from_registry.accent_color, Rgba8::rgb(0xF4, 0x85, 0x42));
+    assert!(from_registry.reduced_motion);
+    assert!(!from_registry.transparency_enabled);
+    assert!(from_registry.battery_saver);
+
+    // 3. WinRT `UISettings` takes priority + High Contrast populates `GetSysColor` palette.
+    let hc_state = resolve_os_appearance(&RawOsAppearanceInputs {
+        ui_background_rgb: Some((0, 0, 0)),
+        registry_apps_use_light_theme: Some(1), // overridden by UISettings
+        ui_accent_rgba: Some(Rgba8::rgba(0x10, 0x90, 0xE0, 0x80)), // forced opaque
+        high_contrast_flags: Some(WIN32_HCF_HIGHCONTRASTON),
+        sys_colors: Some(RawSysColors {
+            window_bg: 0x0000_0000,
+            window_text: 0x00FF_FFFF,
+            highlight: 0x00FF_FF00,
+            highlight_text: 0x0000_0000,
+            border: 0x0000_FF00,
+        }),
+        ui_animations_enabled: Some(true),
+        ui_advanced_effects_enabled: Some(false),
+        registry_enable_transparency: Some(1),
+        battery_saver_flag: Some(0),
+        ..RawOsAppearanceInputs::default()
+    });
+    assert_eq!(hc_state.color_mode, ResolvedColorMode::Dark);
+    assert_eq!(hc_state.accent_color, Rgba8::rgb(0x10, 0x90, 0xE0));
+    assert!(hc_state.high_contrast);
+    assert_eq!(
+        hc_state.high_contrast_palette,
+        Some(HighContrastPalette {
+            window_bg: Rgba8::rgb(0, 0, 0),
+            window_text: Rgba8::rgb(255, 255, 255),
+            highlight: Rgba8::rgb(0, 255, 255),
+            highlight_text: Rgba8::rgb(0, 0, 0),
+            border: Rgba8::rgb(0, 255, 0),
+        })
+    );
+    assert!(!hc_state.reduced_motion);
+    assert!(!hc_state.transparency_enabled); // disabled by AdvancedEffectsEnabled = false
+    assert!(!hc_state.battery_saver);
+}
+
+#[test]
+fn appearance_message_classifiers_power_payload_and_tracker_deduplication() {
+    assert_eq!(
+        classify_appearance_window_message(WIN32_WM_SETTINGCHANGE, 0),
+        Some(AppearanceWindowMessageKind::SettingChange)
+    );
+    assert_eq!(
+        classify_appearance_window_message(WIN32_WM_THEMECHANGED, 0),
+        Some(AppearanceWindowMessageKind::ThemeChanged)
+    );
+    assert_eq!(
+        classify_appearance_window_message(WIN32_WM_SYSCOLORCHANGE, 0),
+        Some(AppearanceWindowMessageKind::SysColorChanged)
+    );
+    assert_eq!(
+        classify_appearance_window_message(WIN32_WM_DWMCOLORIZATIONCOLORCHANGED, 0),
+        Some(AppearanceWindowMessageKind::DwmColorizationChanged)
+    );
+    assert_eq!(
+        classify_appearance_window_message(WIN32_WM_POWERBROADCAST, WIN32_PBT_POWERSETTINGCHANGE),
+        Some(AppearanceWindowMessageKind::PowerSettingChanged)
+    );
+    assert_eq!(
+        classify_appearance_window_message(WIN32_WM_POWERBROADCAST, 0x0004),
+        None
+    );
+
+    assert!(is_relevant_setting_change_section(None));
+    assert!(is_relevant_setting_change_section(Some(
+        "ImmersiveColorSet"
+    )));
+    assert!(is_relevant_setting_change_section(Some("highcontrast")));
+    assert!(!is_relevant_setting_change_section(Some("Environment")));
+
+    assert_eq!(parse_power_saving_status_payload(&[1, 0, 0, 0]), Some(true));
+    assert_eq!(
+        parse_power_saving_status_payload(&[0, 0, 0, 0]),
+        Some(false)
+    );
+    assert_eq!(parse_power_saving_status_payload(&[1]), Some(true));
+    assert_eq!(parse_power_saving_status_payload(&[]), None);
+
+    let initial = OsAppearanceState::default();
+    let mut tracker = AppearanceTracker::new(initial);
+    assert_eq!(
+        tracker.update(initial, AppearanceChangeReason::ColorValuesChanged),
+        None
+    );
+
+    let updated = OsAppearanceState {
+        battery_saver: true,
+        ..initial
+    };
+    let change = tracker
+        .update(updated, AppearanceChangeReason::PowerSavingStatusChanged)
+        .expect("distinct appearance state must emit change");
+    assert_eq!(change.previous, initial);
+    assert_eq!(change.current, updated);
+    assert_eq!(
+        change.reason,
+        AppearanceChangeReason::PowerSavingStatusChanged
+    );
+    assert_eq!(tracker.current(), updated);
+
+    assert_eq!(
+        AppearanceChangeReason::from_wakeup_code(
+            AppearanceChangeReason::PowerSavingStatusChanged.as_wakeup_code()
+        ),
+        AppearanceChangeReason::PowerSavingStatusChanged
+    );
 }

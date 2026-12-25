@@ -28,12 +28,17 @@ use ijad_ipc::{
     IpcMessage, IpcResult, IpcServer, PreviewPatch, serve_connection, validate_windows_sid,
 };
 use ijad_win32::{
-    AutoStartState, BorrowedIcon, DpiBootstrapStatus, HiddenMessageWindow, HotkeyRegistry,
-    NamedPipeClient, NamedPipeConfig, NamedPipeServer, PackagingKind, RegisteredHotkey,
+    AutoStartState, BorrowedIcon, DEFAULT_APPEARANCE_WAKEUP_MESSAGE, DpiBootstrapStatus,
+    FullscreenEvaluationConfig, HiddenMessageWindow, HotkeyRegistry, NamedPipeClient,
+    NamedPipeConfig, NamedPipeServer, OsAppearanceListener, PackagingKind, RegisteredHotkey,
     RegistryAutoStart, RegistryInsertStatus, SecurityDescriptor, SingleInstanceGuard, TrayIcon,
-    TrayIconConfig, current_topology_snapshot, current_user_ipc_endpoint, current_user_sid,
-    detect_packaging, dpi_for_system, dpi_for_window, enable_per_monitor_v2_dpi,
-    register_taskbar_created_message,
+    TrayIconConfig, WinEventObserverConfig, WindowEventObserver,
+    active_thread_win_event_hook_count, current_topology_snapshot, current_user_ipc_endpoint,
+    current_user_sid, detect_packaging, dpi_for_system, dpi_for_window, enable_per_monitor_v2_dpi,
+    evaluate_live_fullscreen, pump_pending_thread_messages, query_battery_saver,
+    query_client_area_animation, query_high_contrast, query_os_appearance,
+    query_process_basename_limited, query_user_notification_state, query_window_class_name,
+    query_window_cloaked, query_window_extended_bounds, register_taskbar_created_message,
 };
 
 static TEST_SEQ: AtomicU64 = AtomicU64::new(1);
@@ -451,4 +456,103 @@ fn packaging_detection_and_isolated_hkcu_registry_autostart_round_trip() {
     assert_eq!(reg.state().unwrap(), AutoStartState::Disabled);
     // Repeated disable must remain idempotent.
     assert_eq!(reg.disable().unwrap(), AutoStartState::Disabled);
+}
+
+// ---------------------------------------------------------------------------
+// P0-07: Shared SetWinEventHook Observer, Hybrid Fullscreen & OS Appearance
+// ---------------------------------------------------------------------------
+
+#[test]
+fn win_event_observer_installs_pumps_and_unhooks_cleanly() {
+    let win = HiddenMessageWindow::create("ItsJustADock WinEvent Wakeup").unwrap();
+    let baseline_hooks = active_thread_win_event_hook_count();
+
+    {
+        let cfg = WinEventObserverConfig::fullscreen_and_layout();
+        let (observer, rx) = WindowEventObserver::install_with_wakeup(cfg, win.window_id(), 0x8010)
+            .expect("SetWinEventHook observer must install cleanly");
+        assert_eq!(observer.hook_count(), 4);
+        assert_eq!(active_thread_win_event_hook_count(), baseline_hooks + 4);
+
+        let _ = pump_pending_thread_messages();
+        let _ = rx.try_recv();
+    }
+
+    assert_eq!(
+        active_thread_win_event_hook_count(),
+        baseline_hooks,
+        "dropping WindowEventObserver must unhook all HWINEVENTHOOK entries on this thread"
+    );
+
+    // Lifecycle-enabled config registers 5 targeted hook ranges and cleans up on drop.
+    {
+        let cfg = WinEventObserverConfig::fullscreen_and_layout().with_lifecycle_events(true);
+        let (observer, _rx) = WindowEventObserver::install_channel(cfg)
+            .expect("lifecycle SetWinEventHook observer must install cleanly");
+        assert_eq!(observer.hook_count(), 5);
+        assert_eq!(active_thread_win_event_hook_count(), baseline_hooks + 5);
+    }
+
+    assert_eq!(active_thread_win_event_hook_count(), baseline_hooks);
+}
+
+#[test]
+fn live_fullscreen_evaluation_and_window_queries_succeed_safely() {
+    let topo = current_topology_snapshot().expect("monitor topology must succeed");
+    let quns = query_user_notification_state()
+        .expect("SHQueryUserNotificationState must succeed on Windows");
+    let _ = quns.is_fullscreen_signal();
+
+    let cfg = FullscreenEvaluationConfig::for_current_process();
+    let report = evaluate_live_fullscreen(&topo.monitors, &cfg)
+        .expect("live hybrid fullscreen evaluation must succeed");
+    assert_eq!(report.per_monitor.len(), topo.monitors.len());
+
+    let hidden = HiddenMessageWindow::create("ItsJustADock Query Window").unwrap();
+    let bounds = query_window_extended_bounds(hidden.window_id())
+        .expect("DWMWA_EXTENDED_FRAME_BOUNDS / GetWindowRect must succeed on own HWND");
+    assert_eq!(bounds.width(), 0);
+    assert_eq!(bounds.height(), 0);
+
+    let _cloaked = query_window_cloaked(hidden.window_id());
+    let cls = query_window_class_name(hidden.window_id());
+    assert!(
+        cls.starts_with("ItsJustADock.HiddenHost."),
+        "unexpected hidden host class name: {cls}"
+    );
+
+    let self_exe = query_process_basename_limited(std::process::id())
+        .expect("PROCESS_QUERY_LIMITED_INFORMATION must resolve current test executable");
+    assert!(
+        self_exe.to_ascii_lowercase().ends_with(".exe"),
+        "expected .exe basename, got `{self_exe}`"
+    );
+}
+
+#[test]
+fn os_appearance_query_and_reactive_listener_round_trip() {
+    let (hc_on, hc_palette) =
+        query_high_contrast().expect("SPI_GETHIGHCONTRAST must succeed on Windows");
+    assert_eq!(hc_on, hc_palette.is_some());
+
+    let _anim =
+        query_client_area_animation().expect("SPI_GETCLIENTAREAANIMATION must succeed on Windows");
+    let _battery_saver =
+        query_battery_saver().expect("GetSystemPowerStatus must succeed on Windows");
+
+    let snapshot = query_os_appearance().expect("query_os_appearance must succeed on Windows");
+    assert_eq!(snapshot.high_contrast, hc_on);
+
+    let win = HiddenMessageWindow::create("ItsJustADock Appearance Host").unwrap();
+    let listener =
+        OsAppearanceListener::start_with_wakeup(win.window_id(), DEFAULT_APPEARANCE_WAKEUP_MESSAGE)
+            .expect("OsAppearanceListener must start cleanly on Windows");
+    assert!(
+        listener.has_power_saving_subscription(),
+        "GUID_POWER_SAVING_STATUS power notification must be registered"
+    );
+    assert_eq!(listener.initial_state().high_contrast, hc_on);
+
+    let _ = pump_pending_thread_messages();
+    drop(listener);
 }

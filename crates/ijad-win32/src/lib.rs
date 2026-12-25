@@ -20,6 +20,13 @@
 //!   (Win32 `HKCU\...\Run` via `windows-registry`, MSIX `StartupTask`, Portable guard).
 //! - [`shell`] — System Tray (`Shell_NotifyIconW` v4 + `TaskbarCreated`) and
 //!   zero-hook `RegisterHotKey` registry with conflict detection.
+//! - [`observer`] — Shared `SetWinEventHook` window observer, Hybrid Per-Monitor
+//!   Fullscreen Auto-Pause (`SHQueryUserNotificationState` +
+//!   `DWMWA_EXTENDED_FRAME_BOUNDS`), cloak filtering, Intellihide, and Breeze
+//!   Auto De-Float evaluators.
+//! - [`appearance`] — Reactive Windows 11 OS appearance, High Contrast
+//!   (`SPI_GETHIGHCONTRAST` + `GetSysColor`), Reduced Motion, Transparency
+//!   Effects, and Battery Saver (`GUID_POWER_SAVING_STATUS`) listener.
 
 #[cfg(windows)]
 #[allow(
@@ -45,15 +52,34 @@ pub(crate) mod bindings;
 )]
 pub(crate) mod winrt_bindings;
 
+pub mod appearance;
 pub mod display;
 pub mod error;
 pub mod ipc;
 pub mod lifecycle;
+pub mod observer;
 pub mod raii;
 pub mod security;
 pub mod shell;
 pub mod wide;
 
+pub use appearance::{
+    AppearanceChangeReason, AppearanceTracker, AppearanceWindowMessageKind,
+    DEFAULT_APPEARANCE_WAKEUP_MESSAGE, DEFAULT_WINDOWS_ACCENT, DWM_REGISTRY_SUBKEY,
+    GUID_POWER_SAVING_STATUS_FIELDS, OsAppearanceChanged, PERSONALIZE_REGISTRY_SUBKEY,
+    RawOsAppearanceInputs, RawSysColors, WIN32_HCF_HIGHCONTRASTON, WIN32_PBT_POWERSETTINGCHANGE,
+    WIN32_WM_DWMCOLORIZATIONCOLORCHANGED, WIN32_WM_POWERBROADCAST, WIN32_WM_SETTINGCHANGE,
+    WIN32_WM_SYSCOLORCHANGE, WIN32_WM_THEMECHANGED, classify_appearance_window_message,
+    high_contrast_palette_from_sys_colors, is_relevant_setting_change_section, is_ui_color_light,
+    parse_power_saving_status_payload, resolve_os_appearance, rgba_from_abgr_accent,
+    rgba_from_colorref,
+};
+#[cfg(windows)]
+pub use appearance::{
+    OsAppearanceListener, OwnedPowerNotify, decode_power_saving_broadcast, query_battery_saver,
+    query_client_area_animation, query_high_contrast, query_os_appearance, query_raw_sys_colors,
+    query_registry_appearance_hints,
+};
 pub use display::{
     DisplayTopologySnapshot, DpiBootstrapStatus, EdidTargetRecord, GdiMonitorRecord,
     merge_monitor_snapshots,
@@ -80,6 +106,28 @@ pub use lifecycle::{
     DEFAULT_RUN_VALUE_NAME, MAX_MUTEX_NAME_LEN, PORTABLE_FLAG_FILE, PackagingKind,
     SINGLE_INSTANCE_MUTEX_PREFIX, build_run_command_line, classify_packaging, mutex_name_for_sid,
     validate_mutex_name,
+};
+pub use observer::{
+    DEFAULT_IGNORED_WINDOW_CLASSES, DESKTOP_SHELL_CLASSES, DWM_CLOAKED_APP_BIT,
+    DWM_CLOAKED_INHERITED_BIT, DWM_CLOAKED_SHELL_BIT, FullscreenChanged,
+    FullscreenEvaluationConfig, FullscreenReason, FullscreenTracker, HybridFullscreenReport,
+    MonitorFullscreenState, ObservedWindowSnapshot, UserNotificationState, WIN32_CHILDID_SELF,
+    WIN32_EVENT_OBJECT_CREATE, WIN32_EVENT_OBJECT_DESTROY, WIN32_EVENT_OBJECT_HIDE,
+    WIN32_EVENT_OBJECT_LOCATIONCHANGE, WIN32_EVENT_OBJECT_SHOW, WIN32_EVENT_SYSTEM_FOREGROUND,
+    WIN32_EVENT_SYSTEM_MINIMIZEEND, WIN32_EVENT_SYSTEM_MINIMIZESTART,
+    WIN32_EVENT_SYSTEM_MOVESIZEEND, WIN32_OBJID_WINDOW, WIN32_WINEVENT_OUTOFCONTEXT,
+    WIN32_WINEVENT_SKIPOWNPROCESS, WinEventObserverConfig, WinEventRange, WindowEvent,
+    WindowEventKind, covers_monitor, evaluate_hybrid_fullscreen, has_intellihide_overlap,
+    is_desktop_shell_class, is_ignored_system_class, is_window_cloaked,
+    is_window_eligible_for_fullscreen, is_window_eligible_for_observation, is_window_whitelisted,
+    resolve_monitor_key_for_rect, should_breeze_defloat, should_dispatch_window_event,
+};
+#[cfg(windows)]
+pub use observer::{
+    OwnedWinEventHook, WindowEventObserver, active_thread_win_event_hook_count,
+    current_foreground_window, enumerate_visible_top_level_windows, evaluate_live_fullscreen,
+    pump_pending_thread_messages, query_process_basename_limited, query_user_notification_state,
+    query_window_class_name, query_window_cloaked, query_window_extended_bounds, snapshot_window,
 };
 #[cfg(windows)]
 pub use raii::{

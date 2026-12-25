@@ -2,7 +2,7 @@
 
 > **Source of Truth for Execution State** · Synchronized with [BUILD_PLAN.md](./BUILD_PLAN.md), [GitHub Milestones](https://github.com/wirayanto/itsjustadock/milestones), and [GitHub Issues](https://github.com/wirayanto/itsjustadock/issues)  
 > **Cadence Rule:** `1 Ticket = 1 Atomic Branch & PR` · Every ticket PR **must** update this file and reference `Closes #<issue>`  
-> **Last Updated:** 2026-12-25 (`feat/p0-06-ijad-win32`)
+> **Last Updated:** 2026-12-25 (`feat/p0-07-ijad-win32-observers`)
 
 ---
 
@@ -10,13 +10,13 @@
 
 | Phase | Milestone | Target Tag | Done / Total | Progress | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **Phase 0** — Foundation, Workspace & Dual-Arch Windows CI | [Milestone #1](https://github.com/wirayanto/itsjustadock/milestone/1) | `v0.1.0-alpha` | **6 / 9** | `66.7%` | `IN_PROGRESS` |
+| **Phase 0** — Foundation, Workspace & Dual-Arch Windows CI | [Milestone #1](https://github.com/wirayanto/itsjustadock/milestone/1) | `v0.1.0-alpha` | **7 / 9** | `77.8%` | `IN_PROGRESS` |
 | **Phase 1** — Multi-Monitor Independent Dock MVP | [Milestone #2](https://github.com/wirayanto/itsjustadock/milestone/2) | `v0.2.0-alpha` | **0 / 10** | `0.0%` | `QUEUED` |
 | **Phase 2** — Out-of-Process Desktop Zones | [Milestone #3](https://github.com/wirayanto/itsjustadock/milestone/3) | `v0.3.0-alpha` | **0 / 9** | `0.0%` | `QUEUED` |
 | **Phase 3** — Widgets, Shared Data Bus, Host-Mediated HTTPS & Luau | [Milestone #4](https://github.com/wirayanto/itsjustadock/milestone/4) | `v0.4.0-beta` | **0 / 10** | `0.0%` | `QUEUED` |
 | **Phase 4** — Multi-HIG Flavours Full Polish, Native Settings UI & Sync | [Milestone #5](https://github.com/wirayanto/itsjustadock/milestone/5) | `v0.9.0-rc` | **0 / 9** | `0.0%` | `QUEUED` |
 | **Phase 5** — Shell Integration, Dual Packaging, Hardening & Launch | [Milestone #6](https://github.com/wirayanto/itsjustadock/milestone/6) | `v1.0.0 GA` | **0 / 7** | `0.0%` | `QUEUED` |
-| **TOTAL (`v1.0.0` Full Scope)** | [All Milestones](https://github.com/wirayanto/itsjustadock/milestones) | **`v1.0.0` GA** | **6 / 54** | **`11.1%`** | **`ACTIVE`** |
+| **TOTAL (`v1.0.0` Full Scope)** | [All Milestones](https://github.com/wirayanto/itsjustadock/milestones) | **`v1.0.0` GA** | **7 / 54** | **`13.0%`** | **`ACTIVE`** |
 
 ### Status & Verification Tier Legend
 
@@ -54,7 +54,7 @@ flowchart LR
     end
 
     subgraph W4["Wave 4 (Observers & Direct2D/WARP)"]
-        P07["P0-07 (#9): ijad-win32 Fullscreen/OS (READY)"]
+        P07["P0-07 (#9): ijad-win32 Fullscreen/OS (DONE)"]
         P08["P0-08 (#10): ijad-gfx HostBackdrop/WARP (READY)"]
     end
 
@@ -74,7 +74,7 @@ flowchart LR
     P08 --> P09
 ```
 
-**Recommended Next Sequence (Phase 0):** `P0-07` (`#9`) + `P0-08` (`#10`) -> `P0-09` (`#11`) -> tag `v0.1.0-alpha`.
+**Recommended Next Sequence (Phase 0):** `P0-08` (`#10`) -> `P0-09` (`#11`) -> tag `v0.1.0-alpha`.
 
 ---
 
@@ -91,8 +91,8 @@ flowchart LR
 | **`P0-03`** | [#5](https://github.com/wirayanto/itsjustadock/issues/5) | `W2` | `ijad-flavour` | `P0-02` | `T1` | `DONE` | [#59](https://github.com/wirayanto/itsjustadock/pull/59) (`80f886e`) | Implement ijad-flavour 5-layer cascade, G2 Squircle & WCAG AA validator |
 | **`P0-04`** | [#6](https://github.com/wirayanto/itsjustadock/issues/6) | `W3` | `ijad-config` | `P0-03` | `T1/T2` | `DONE` | [#60](https://github.com/wirayanto/itsjustadock/pull/60) (`b3e821e`) | Implement ijad-config modular TOML schemas, toml_edit atomic saves & watcher |
 | **`P0-05`** | [#7](https://github.com/wirayanto/itsjustadock/issues/7) | `W2` | `ijad-ipc` | `P0-02` | `T1` | `DONE` | [#61](https://github.com/wirayanto/itsjustadock/pull/61) (`f1964a8`) | Implement ijad-ipc protocol v1 JSON schema & 4-byte framing codec |
-| **`P0-06`** | [#8](https://github.com/wirayanto/itsjustadock/issues/8) | `W3` | `ijad-win32` | `P0-05` | `T2` | `DONE` | [#62](https://github.com/wirayanto/itsjustadock/pull/62) | Implement ijad-win32 RAII wrappers: SDDL Named Pipe, DPI, EDID, Tray & Hotkeys |
-| **`P0-07`** | [#9](https://github.com/wirayanto/itsjustadock/issues/9) | `W4` | `ijad-win32` | `P0-06` | `T2` | `READY` | — | Implement ijad-win32 SetWinEventHook Fullscreen Auto-Pause & OS appearance listener |
+| **`P0-06`** | [#8](https://github.com/wirayanto/itsjustadock/issues/8) | `W3` | `ijad-win32` | `P0-05` | `T2` | `DONE` | [#62](https://github.com/wirayanto/itsjustadock/pull/62) (`1ddebd2`) | Implement ijad-win32 RAII wrappers: SDDL Named Pipe, DPI, EDID, Tray & Hotkeys |
+| **`P0-07`** | [#9](https://github.com/wirayanto/itsjustadock/issues/9) | `W4` | `ijad-win32` | `P0-06` | `T2` | `DONE` | `feat/p0-07-ijad-win32-observers` | Implement ijad-win32 SetWinEventHook Fullscreen Auto-Pause & OS appearance listener |
 | **`P0-08`** | [#10](https://github.com/wirayanto/itsjustadock/issues/10) | `W4` | `ijad-gfx` | `P0-03`, `P0-06` | `T2` | `READY` | — | Implement ijad-gfx HostBackdrop, Direct2D/Taffy, device-loss recovery, WARP & AccessKit |
 | **`P0-09`** | [#11](https://github.com/wirayanto/itsjustadock/issues/11) | `W5` | `apps/itsjustadock` | `P0-04`, `P0-07`, `P0-08` | `T2/T3` | `BLOCKED` | — | Implement Core Runner tray app, lazy ModuleRuntime, i18n (.ftl) & --debug-overlay |
 
@@ -119,8 +119,8 @@ flowchart LR
 
 | Ticket | Issue | Wave | Crate(s) | Depends On | Tier | Status | PR / Commit | Scope |
 | :--- | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
-| **`P2-01`** | [#22](https://github.com/wirayanto/itsjustadock/issues/22) | `W11` | `ijad-win32`, `ijad-zones` | `P0-07` | `T2` | `BLOCKED` | — | Implement reversible Explorer desktop icon toggle & panic-hook restoration |
-| **`P2-02`** | [#23](https://github.com/wirayanto/itsjustadock/issues/23) | `W11` | `ijad-win32`, `ijad-zones` | `P0-07` | `T1/T2/T3` | `BLOCKED` | — | Implement Win+D Immunity Z-Order controller & Per-Virtual-Desktop Pinning |
+| **`P2-01`** | [#22](https://github.com/wirayanto/itsjustadock/issues/22) | `W11` | `ijad-win32`, `ijad-zones` | `P0-07` | `T2` | `READY` | — | Implement reversible Explorer desktop icon toggle & panic-hook restoration |
+| **`P2-02`** | [#23](https://github.com/wirayanto/itsjustadock/issues/23) | `W11` | `ijad-win32`, `ijad-zones` | `P0-07` | `T1/T2/T3` | `READY` | — | Implement Win+D Immunity Z-Order controller & Per-Virtual-Desktop Pinning |
 | **`P2-03`** | [#24](https://github.com/wirayanto/itsjustadock/issues/24) | `W11` | `ijad-win32`, `ijad-zones` | `P0-06` | `T2` | `READY` | — | Implement merged Desktop + Public Desktop + Folder Portals & ReadDirectoryChangesW watcher |
 | **`P2-04`** | [#25](https://github.com/wirayanto/itsjustadock/issues/25) | `W12` | `ijad-win32`, `ijad-zones` | `P2-03` | `T1/T2/T3` | `BLOCKED` | — | Implement OneDrive Files On-Demand anti-hydration guard & cloud badges |
 | **`P2-05`** | [#26](https://github.com/wirayanto/itsjustadock/issues/26) | `W12` | `ijad-zones` | `P2-03` | `T1` | `BLOCKED` | — | Implement pure-Rust globset Auto-Routing Rules Engine, Manual Override & Catch-All |
@@ -135,9 +135,9 @@ flowchart LR
 
 | Ticket | Issue | Wave | Crate(s) | Depends On | Tier | Status | PR / Commit | Scope |
 | :--- | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
-| **`P3-01`** | [#31](https://github.com/wirayanto/itsjustadock/issues/31) | `W15` | `ijad-databus`, `ijad-win32` | `P0-07` | `T1/T2` | `BLOCKED` | — | Implement ref-counted SharedDataBus, user-mode CPU/RAM/Disk/Net/GPU/NPU & HWiNFO SHM |
+| **`P3-01`** | [#31](https://github.com/wirayanto/itsjustadock/issues/31) | `W15` | `ijad-databus`, `ijad-win32` | `P0-07` | `T1/T2` | `READY` | — | Implement ref-counted SharedDataBus, user-mode CPU/RAM/Disk/Net/GPU/NPU & HWiNFO SHM |
 | **`P3-02`** | [#32](https://github.com/wirayanto/itsjustadock/issues/32) | `W15` | `ijad-databus` | `P3-01` | `T1/T2` | `BLOCKED` | — | Implement WinRT SMTC media listener & WASAPI Loopback + rustfft silence sleep |
-| **`P3-03`** | [#33](https://github.com/wirayanto/itsjustadock/issues/33) | `W15` | `ijad-win32`, `ijad-net` | `P0-02`, `P0-07` | `T1/T2` | `BLOCKED` | — | Implement WinHttpClient & Host-Mediated HTTPS GET policy engine (allowlist/cache/rate limit) |
+| **`P3-03`** | [#33](https://github.com/wirayanto/itsjustadock/issues/33) | `W15` | `ijad-win32`, `ijad-net` | `P0-02`, `P0-07` | `T1/T2` | `READY` | — | Implement WinHttpClient & Host-Mediated HTTPS GET policy engine (allowlist/cache/rate limit) |
 | **`P3-04`** | [#34](https://github.com/wirayanto/itsjustadock/issues/34) | `W16` | `ijad-net` | `P3-03` | `T1` | `BLOCKED` | — | Implement feed-rs RSS/Atom, icalendar + jiff ICS, Open-Meteo & offline holiday packs (id-ID/en-US) |
 | **`P3-05`** | [#35](https://github.com/wirayanto/itsjustadock/issues/35) | `W16` | `ijad-widgets`, `ijad-gfx` | `P2-02`, `P3-01`, `P3-02` | `T2` | `BLOCKED` | — | Implement Widget window host & 4 offline widgets (Clock, System Monitor, Media, Visualizer) |
 | **`P3-06`** | [#36](https://github.com/wirayanto/itsjustadock/issues/36) | `W17` | `ijad-widgets`, `ijad-net` | `P3-04`, `P3-05` | `T1/T2` | `BLOCKED` | — | Implement 4 productivity/opt-in widgets (Calendar, News RSS, Weather, Quick Notes) |
