@@ -88,7 +88,7 @@ flowchart LR
 | :--- | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
 | **`P0-01`** | [#3](https://github.com/wirayanto/itsjustadock/issues/3) | `W1` | Workspace root, `.github/` | — | `T1/T2` | `DONE` | [#1](https://github.com/wirayanto/itsjustadock/pull/1) (`8147204`) | Initialize 12-crate + 2-binary workspace & dual-arch Windows CI |
 | **`P0-02`** | [#4](https://github.com/wirayanto/itsjustadock/issues/4) | `W1` | `ijad-core` | `P0-01` | `T1` | `DONE` | [#2](https://github.com/wirayanto/itsjustadock/pull/2) (`51c22d4`) | Implement ijad-core domain models, hexagonal traits & core math |
-| **`P0-03`** | [#5](https://github.com/wirayanto/itsjustadock/issues/5) | `W2` | `ijad-flavour` | `P0-02` | `T1` | `DONE` | `feat/p0-03-ijad-flavour` | Implement ijad-flavour 5-layer cascade, G2 Squircle & WCAG AA validator |
+| **`P0-03`** | [#5](https://github.com/wirayanto/itsjustadock/issues/5) | `W2` | `ijad-flavour` | `P0-02` | `T1` | `DONE` | [#59](https://github.com/wirayanto/itsjustadock/pull/59) | Implement ijad-flavour 5-layer cascade, G2 Squircle & WCAG AA validator |
 | **`P0-04`** | [#6](https://github.com/wirayanto/itsjustadock/issues/6) | `W3` | `ijad-config` | `P0-03` | `T1/T2` | `READY` | — | Implement ijad-config modular TOML schemas, toml_edit atomic saves & watcher |
 | **`P0-05`** | [#7](https://github.com/wirayanto/itsjustadock/issues/7) | `W2` | `ijad-ipc` | `P0-02` | `T1` | `READY` | — | Implement ijad-ipc protocol v1 JSON schema & 4-byte framing codec |
 | **`P0-06`** | [#8](https://github.com/wirayanto/itsjustadock/issues/8) | `W3` | `ijad-win32` | `P0-05` | `T2` | `BLOCKED` | — | Implement ijad-win32 RAII wrappers: SDDL Named Pipe, DPI, EDID, Tray & Hotkeys |
