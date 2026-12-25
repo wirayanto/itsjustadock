@@ -9,5 +9,31 @@ repository.workspace = true
 authors.workspace = true
 publish = false
 
+[dependencies]
+accesskit.workspace = true
+blake3.workspace = true
+ijad-core.workspace = true
+ijad-flavour.workspace = true
+ijad-win32.workspace = true
+taffy.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+accesskit_windows.workspace = true
+windows-canvas.workspace = true
+windows-collections.workspace = true
+windows-composition.workspace = true
+windows-core.workspace = true
+windows-future.workspace = true
+windows-link.workspace = true
+windows-numerics.workspace = true
+windows-result.workspace = true
+windows-strings.workspace = true
+windows-text.workspace = true
+windows-window.workspace = true
+
+[dev-dependencies]
+windows-bindgen.workspace = true
+
 [lints]
 workspace = true
