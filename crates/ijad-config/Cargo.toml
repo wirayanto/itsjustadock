@@ -9,5 +9,15 @@ repository.workspace = true
 authors.workspace = true
 publish = false
 
+[dependencies]
+blake3.workspace = true
+ijad-core.workspace = true
+ijad-flavour.workspace = true
+notify.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+
 [lints]
 workspace = true
