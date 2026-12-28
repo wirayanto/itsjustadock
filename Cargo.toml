@@ -29,8 +29,12 @@ authors = ["ItsJustADock Contributors"]
 accesskit = "0.25"
 accesskit_windows = "0.35"
 blake3 = { version = "1.8", features = ["pure"] }
+fluent-bundle = "0.16"
+fluent-syntax = "0.12"
+ijad-config = { path = "crates/ijad-config", version = "0.1.0" }
 ijad-core = { path = "crates/ijad-core", version = "0.1.0" }
 ijad-flavour = { path = "crates/ijad-flavour", version = "0.1.0" }
+ijad-gfx = { path = "crates/ijad-gfx", version = "0.1.0" }
 ijad-ipc = { path = "crates/ijad-ipc", version = "0.1.0" }
 ijad-win32 = { path = "crates/ijad-win32", version = "0.1.0" }
 jiff = { version = "1.1", features = ["serde"] }
@@ -41,6 +45,10 @@ taffy = "0.17"
 thiserror = "2.0"
 toml = "1.2"
 toml_edit = "0.25"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt"] }
+unic-langid = "0.9"
 windows-bindgen = "0.101"
 windows-canvas = { version = "0.101", features = ["composition", "system"] }
 windows-collections = "0.101"

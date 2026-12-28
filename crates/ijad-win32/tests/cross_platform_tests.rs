@@ -1093,3 +1093,38 @@ fn appearance_message_classifiers_power_payload_and_tracker_deduplication() {
         AppearanceChangeReason::PowerSavingStatusChanged
     );
 }
+
+#[test]
+fn p0_09_locale_tag_normalization_tray_menu_and_wm_app_constants() {
+    use ijad_win32::{
+        TrayMenuItem, WM_APP_APPEARANCE, WM_APP_QUIT, WM_APP_TRAY, WM_APP_WAKE,
+        normalize_locale_tag,
+    };
+
+    // Custom WM_APP_* message IDs must be strictly distinct and >= WM_APP (0x8000).
+    let msgs = [WM_APP_TRAY, WM_APP_APPEARANCE, WM_APP_WAKE, WM_APP_QUIT];
+    for (i, &m) in msgs.iter().enumerate() {
+        assert!(m >= 0x8000);
+        for &other in &msgs[i + 1..] {
+            assert_ne!(m, other, "duplicate WM_APP_* message constant");
+        }
+    }
+
+    assert_eq!(normalize_locale_tag("id_ID"), Some("id-ID".to_owned()));
+    assert_eq!(normalize_locale_tag("  en-US "), Some("en-US".to_owned()));
+    assert_eq!(normalize_locale_tag(""), None);
+    assert_eq!(normalize_locale_tag("en/US"), None);
+
+    let items = vec![
+        TrayMenuItem::action(1, "Open"),
+        TrayMenuItem::Separator,
+        TrayMenuItem::submenu(
+            "Sub",
+            vec![
+                TrayMenuItem::checkable(2, "A", true),
+                TrayMenuItem::checkable(3, "B", false),
+            ],
+        ),
+    ];
+    assert_eq!(TrayMenuItem::count_actions(&items), 3);
+}

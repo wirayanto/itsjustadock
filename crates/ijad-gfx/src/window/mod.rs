@@ -11,4 +11,4 @@ pub use config::{
     WIN32_WS_EX_TOOLWINDOW, WIN32_WS_EX_TOPMOST, WIN32_WS_EX_TRANSPARENT, WIN32_WS_POPUP,
 };
 #[cfg(windows)]
-pub use overlay::{OverlayWindow, dwm_flush};
+pub use overlay::{ComposedOverlayWindow, OverlayWindow, dwm_flush};

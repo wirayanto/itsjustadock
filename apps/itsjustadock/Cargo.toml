@@ -14,9 +14,32 @@ default = []
 # Compiles out non-Store update checks for Microsoft Store MSIX packaging.
 store-build = []
 
+[lib]
+name = "itsjustadock"
+path = "src/lib.rs"
+
 [[bin]]
 name = "itsjustadock"
 path = "src/main.rs"
+
+[dependencies]
+accesskit.workspace = true
+fluent-bundle.workspace = true
+fluent-syntax.workspace = true
+ijad-config.workspace = true
+ijad-core.workspace = true
+ijad-flavour.workspace = true
+ijad-gfx.workspace = true
+ijad-ipc.workspace = true
+ijad-win32.workspace = true
+jiff.workspace = true
+taffy.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+unic-langid.workspace = true
 
 [lints]
 workspace = true

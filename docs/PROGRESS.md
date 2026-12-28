@@ -2,7 +2,7 @@
 
 > **Source of Truth for Execution State** · Synchronized with [BUILD_PLAN.md](./BUILD_PLAN.md), [GitHub Milestones](https://github.com/wirayanto/itsjustadock/milestones), and [GitHub Issues](https://github.com/wirayanto/itsjustadock/issues)  
 > **Cadence Rule:** `1 Ticket = 1 Atomic Branch & PR` · Every ticket PR **must** update this file and reference `Closes #<issue>`  
-> **Last Updated:** 2026-12-25 (`feat/p0-08-ijad-gfx`)
+> **Last Updated:** 2026-12-28 (`feat/p0-09-core-runner`)
 
 ---
 
@@ -10,13 +10,13 @@
 
 | Phase | Milestone | Target Tag | Done / Total | Progress | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **Phase 0** — Foundation, Workspace & Dual-Arch Windows CI | [Milestone #1](https://github.com/wirayanto/itsjustadock/milestone/1) | `v0.1.0-alpha` | **8 / 9** | `88.9%` | `IN_PROGRESS` |
-| **Phase 1** — Multi-Monitor Independent Dock MVP | [Milestone #2](https://github.com/wirayanto/itsjustadock/milestone/2) | `v0.2.0-alpha` | **0 / 10** | `0.0%` | `QUEUED` |
+| **Phase 0** — Foundation, Workspace & Dual-Arch Windows CI | [Milestone #1](https://github.com/wirayanto/itsjustadock/milestone/1) | `v0.1.0-alpha` | **9 / 9** | `100.0%` | `DONE` |
+| **Phase 1** — Multi-Monitor Independent Dock MVP | [Milestone #2](https://github.com/wirayanto/itsjustadock/milestone/2) | `v0.2.0-alpha` | **0 / 10** | `0.0%` | `READY` |
 | **Phase 2** — Out-of-Process Desktop Zones | [Milestone #3](https://github.com/wirayanto/itsjustadock/milestone/3) | `v0.3.0-alpha` | **0 / 9** | `0.0%` | `QUEUED` |
 | **Phase 3** — Widgets, Shared Data Bus, Host-Mediated HTTPS & Luau | [Milestone #4](https://github.com/wirayanto/itsjustadock/milestone/4) | `v0.4.0-beta` | **0 / 10** | `0.0%` | `QUEUED` |
 | **Phase 4** — Multi-HIG Flavours Full Polish, Native Settings UI & Sync | [Milestone #5](https://github.com/wirayanto/itsjustadock/milestone/5) | `v0.9.0-rc` | **0 / 9** | `0.0%` | `QUEUED` |
 | **Phase 5** — Shell Integration, Dual Packaging, Hardening & Launch | [Milestone #6](https://github.com/wirayanto/itsjustadock/milestone/6) | `v1.0.0 GA` | **0 / 7** | `0.0%` | `QUEUED` |
-| **TOTAL (`v1.0.0` Full Scope)** | [All Milestones](https://github.com/wirayanto/itsjustadock/milestones) | **`v1.0.0` GA** | **8 / 54** | **`14.8%`** | **`ACTIVE`** |
+| **TOTAL (`v1.0.0` Full Scope)** | [All Milestones](https://github.com/wirayanto/itsjustadock/milestones) | **`v1.0.0` GA** | **9 / 54** | **`16.7%`** | **`ACTIVE`** |
 
 ### Status & Verification Tier Legend
 
@@ -58,8 +58,8 @@ flowchart LR
         P08["P0-08 (#10): ijad-gfx HostBackdrop/WARP (DONE)"]
     end
 
-    subgraph W5["Wave 5 (Exit Gate -> v0.1.0-alpha)"]
-        P09["P0-09 (#11): apps/itsjustadock Runner (READY)"]
+    subgraph W5["Wave 5 (DONE -> v0.1.0-alpha)"]
+        P09["P0-09 (#11): apps/itsjustadock Runner (DONE)"]
     end
 
     P02 --> P03
@@ -74,7 +74,7 @@ flowchart LR
     P08 --> P09
 ```
 
-**Recommended Next Sequence (Phase 0):** `P0-09` (`#11`) -> tag `v0.1.0-alpha`.
+**Recommended Next Sequence:** Verify physical Windows 11 smoke check & tag `v0.1.0-alpha` -> begin Phase 1 (`P1-01` `#12`).
 
 ---
 
@@ -93,8 +93,8 @@ flowchart LR
 | **`P0-05`** | [#7](https://github.com/wirayanto/itsjustadock/issues/7) | `W2` | `ijad-ipc` | `P0-02` | `T1` | `DONE` | [#61](https://github.com/wirayanto/itsjustadock/pull/61) (`f1964a8`) | Implement ijad-ipc protocol v1 JSON schema & 4-byte framing codec |
 | **`P0-06`** | [#8](https://github.com/wirayanto/itsjustadock/issues/8) | `W3` | `ijad-win32` | `P0-05` | `T2` | `DONE` | [#62](https://github.com/wirayanto/itsjustadock/pull/62) (`1ddebd2`) | Implement ijad-win32 RAII wrappers: SDDL Named Pipe, DPI, EDID, Tray & Hotkeys |
 | **`P0-07`** | [#9](https://github.com/wirayanto/itsjustadock/issues/9) | `W4` | `ijad-win32` | `P0-06` | `T2` | `DONE` | [#64](https://github.com/wirayanto/itsjustadock/pull/64) (`9834898`) | Implement ijad-win32 SetWinEventHook Fullscreen Auto-Pause & OS appearance listener |
-| **`P0-08`** | [#10](https://github.com/wirayanto/itsjustadock/issues/10) | `W4` | `ijad-gfx` | `P0-03`, `P0-06` | `T2` | `DONE` | [#65](https://github.com/wirayanto/itsjustadock/pull/65) | Implement ijad-gfx HostBackdrop, Direct2D/Taffy, device-loss recovery, WARP & AccessKit |
-| **`P0-09`** | [#11](https://github.com/wirayanto/itsjustadock/issues/11) | `W5` | `apps/itsjustadock` | `P0-04`, `P0-07`, `P0-08` | `T2/T3` | `READY` | — | Implement Core Runner tray app, lazy ModuleRuntime, i18n (.ftl) & --debug-overlay |
+| **`P0-08`** | [#10](https://github.com/wirayanto/itsjustadock/issues/10) | `W4` | `ijad-gfx` | `P0-03`, `P0-06` | `T2` | `DONE` | [#65](https://github.com/wirayanto/itsjustadock/pull/65) (`48ee06e`) | Implement ijad-gfx HostBackdrop, Direct2D/Taffy, device-loss recovery, WARP & AccessKit |
+| **`P0-09`** | [#11](https://github.com/wirayanto/itsjustadock/issues/11) | `W5` | `apps/itsjustadock` | `P0-04`, `P0-07`, `P0-08` | `T2/T3` | `DONE` | `feat/p0-09-core-runner` | Implement Core Runner tray app, lazy ModuleRuntime, i18n (.ftl) & --debug-overlay |
 
 ### Phase 1 — Multi-Monitor Independent Dock MVP (`v0.2.0-alpha`) · [Milestone #2](https://github.com/wirayanto/itsjustadock/milestone/2)
 

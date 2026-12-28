@@ -3,6 +3,7 @@
 
 pub mod autostart;
 pub mod mutex;
+pub mod sta;
 
 #[cfg(windows)]
 pub use autostart::{
@@ -19,3 +20,6 @@ pub use mutex::{
 };
 #[cfg(windows)]
 pub use mutex::{SingleInstanceGuard, SingleInstanceLock};
+pub use sta::{ProcessMemoryStats, normalize_locale_tag};
+#[cfg(windows)]
+pub use sta::{StaApartmentGuard, current_process_memory_stats, current_user_locale_name};

@@ -29,7 +29,10 @@ use crate::bindings::{
     WM_DPICHANGED, WM_GETOBJECT, WM_KILLFOCUS, WM_NCHITTEST, WM_SETFOCUS, WM_WINDOWPOSCHANGING,
     WS_EX_TRANSPARENT,
 };
+use crate::d2d::{DualLayerComposition, PresentOutcome};
+use crate::device::GfxContext;
 use crate::error::{GfxError, GfxResult};
+use crate::scene::{BackdropMaterialSpec, RenderScene};
 use crate::window::config::{HitTestDecision, HitTestPolicy, OverlayWindowConfig};
 
 /// Shared per-window UI-thread state accessed from the `windows-window` message
@@ -388,6 +391,121 @@ impl OverlayWindow {
 
     fn raw_hwnd(&self) -> HWND {
         self.window.hwnd().cast::<crate::bindings::HWND__>()
+    }
+}
+
+/// Safe RAII owner pairing a `WS_EX_NOREDIRECTIONBITMAP` [`OverlayWindow`] with
+/// its attached [`DualLayerComposition`] visual tree.
+///
+/// Field declaration order guarantees `composition` is always dropped strictly
+/// before `window` destroys the underlying `HWND`, satisfying
+/// [`DualLayerComposition::attach_to_hwnd`]'s lifetime safety contract so Layer 3
+/// and Layer 5 callers never require `unsafe`.
+pub struct ComposedOverlayWindow {
+    composition: DualLayerComposition,
+    window: OverlayWindow,
+}
+
+impl ComposedOverlayWindow {
+    /// Creates an [`OverlayWindow`] and attaches a [`DualLayerComposition`] visual
+    /// tree on the calling STA UI thread (which must own a live
+    /// [`crate::CompositionDispatcher`]).
+    pub fn create(
+        config: &OverlayWindowConfig,
+        ctx: &mut GfxContext,
+        material: BackdropMaterialSpec,
+    ) -> GfxResult<Self> {
+        let mut hidden_config = config.clone();
+        hidden_config.visible = false;
+
+        let window = OverlayWindow::create(&hidden_config)?;
+        let (raw_w, raw_h) = window.client_size_px();
+        let width_px = raw_w.max(config.bounds_px.width().max(1) as u32);
+        let height_px = raw_h.max(config.bounds_px.height().max(1) as u32);
+        let dpi = window.dpi();
+        let is_topmost = matches!(config.z_order, WindowZOrder::Topmost);
+
+        // SAFETY: `window` is a valid top-level `WS_EX_NOREDIRECTIONBITMAP` HWND
+        // owned by this STA thread; `Self` declares `composition` before `window`
+        // so `DualLayerComposition` is guaranteed to drop strictly before `window`.
+        let composition = unsafe {
+            DualLayerComposition::attach_to_hwnd(
+                window.hwnd(),
+                ctx,
+                width_px,
+                height_px,
+                dpi,
+                is_topmost,
+                material,
+            )?
+        };
+
+        if config.visible {
+            window.set_visible(true);
+        }
+
+        Ok(Self {
+            composition,
+            window,
+        })
+    }
+
+    /// Returns a reference to the underlying [`OverlayWindow`].
+    #[must_use]
+    pub const fn window(&self) -> &OverlayWindow {
+        &self.window
+    }
+
+    /// Returns a reference to the attached [`DualLayerComposition`].
+    #[must_use]
+    pub const fn composition(&self) -> &DualLayerComposition {
+        &self.composition
+    }
+
+    /// Returns mutable access to the attached [`DualLayerComposition`].
+    pub fn composition_mut(&mut self) -> &mut DualLayerComposition {
+        &mut self.composition
+    }
+
+    /// Updates Layer-A backdrop material and clip geometry.
+    pub fn apply_material(
+        &mut self,
+        ctx: &mut GfxContext,
+        material: BackdropMaterialSpec,
+    ) -> GfxResult<()> {
+        self.composition.apply_material(ctx, material)
+    }
+
+    /// Resizes the composition surface if needed and presents `scene` with
+    /// automatic GPU device-loss recovery.
+    pub fn present_scene(
+        &mut self,
+        ctx: &mut GfxContext,
+        scene: &RenderScene,
+        material: BackdropMaterialSpec,
+    ) -> GfxResult<PresentOutcome> {
+        let dpi = self.window.dpi();
+        let (w_px, h_px) = self.window.client_size_px();
+        if w_px > 0 && h_px > 0 {
+            self.composition.resize(ctx, w_px, h_px, dpi, material)?;
+        }
+        self.composition
+            .draw_scene_with_recovery(ctx, scene, dpi, material)
+    }
+
+    /// Updates the AccessKit UI Automation accessibility tree for this overlay.
+    pub fn update_a11y_tree(&self, snapshot: A11yTreeSnapshot) {
+        self.window.update_a11y_tree(snapshot);
+    }
+
+    /// Shows (`SW_SHOWNOACTIVATE`) or hides (`SW_HIDE`) the overlay window.
+    pub fn set_visible(&self, visible: bool) {
+        self.window.set_visible(visible);
+    }
+
+    /// Updates physical bounds and Z-order without activating the window.
+    pub fn set_bounds_and_z_order(&self, bounds: RectPx, z_order: WindowZOrder) -> GfxResult<()> {
+        self.window.set_bounds_and_z_order(bounds, z_order)
     }
 }
 

@@ -82,6 +82,22 @@ impl ConfigWatcher {
         hash_tracker: WriteHashTracker,
         debounce: Duration,
     ) -> ConfigResult<Self> {
+        Self::start_with_wakeup(paths, hash_tracker, debounce, || {})
+    }
+
+    /// Starts watching `paths.sync_root` recursively and invokes `on_wakeup`
+    /// on the watcher thread immediately after queuing each debounced
+    /// [`WatchEvent`], enabling 0.0% idle CPU Win32 `PostMessageW` wakeups
+    /// without an extra forwarding thread.
+    pub fn start_with_wakeup<F>(
+        paths: ConfigPaths,
+        hash_tracker: WriteHashTracker,
+        debounce: Duration,
+        on_wakeup: F,
+    ) -> ConfigResult<Self>
+    where
+        F: Fn() + Send + 'static,
+    {
         fs::create_dir_all(&paths.sync_root).map_err(|source| ConfigError::Io {
             path: paths.sync_root.clone(),
             operation: "create_dir_all",
@@ -108,7 +124,9 @@ impl ConfigWatcher {
 
         let worker = thread::Builder::new()
             .name("ijad-config-watcher".to_owned())
-            .spawn(move || run_debounce_loop(paths, hash_tracker, debounce, raw_rx, event_tx))
+            .spawn(move || {
+                run_debounce_loop(paths, hash_tracker, debounce, raw_rx, event_tx, on_wakeup);
+            })
             .map_err(|err| {
                 ConfigError::Watcher(format!("failed to spawn watcher thread: {err}"))
             })?;
@@ -149,13 +167,16 @@ impl Drop for ConfigWatcher {
     }
 }
 
-fn run_debounce_loop(
+fn run_debounce_loop<F>(
     paths: ConfigPaths,
     hash_tracker: WriteHashTracker,
     debounce: Duration,
     raw_rx: Receiver<WorkerSignal>,
     event_tx: Sender<WatchEvent>,
-) {
+    on_wakeup: F,
+) where
+    F: Fn(),
+{
     let mut engine = DebounceEngine::new(debounce);
 
     loop {
@@ -191,6 +212,7 @@ fn run_debounce_loop(
                     if event_tx.send(WatchEvent::Error(err.to_string())).is_err() {
                         break;
                     }
+                    on_wakeup();
                 }
             }
         }
@@ -205,6 +227,7 @@ fn run_debounce_loop(
                 if event_tx.send(WatchEvent::Removed { kind, path }).is_err() {
                     return;
                 }
+                on_wakeup();
                 continue;
             }
 
@@ -227,6 +250,7 @@ fn run_debounce_loop(
                 {
                     return;
                 }
+                on_wakeup();
                 continue;
             };
 
@@ -242,6 +266,7 @@ fn run_debounce_loop(
             {
                 return;
             }
+            on_wakeup();
         }
     }
 }
