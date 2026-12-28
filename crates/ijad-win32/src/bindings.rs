@@ -1,3 +1,4 @@
+windows_link::link!("user32.dll" "system" fn AppendMenuW(hmenu : HMENU, uflags : UINT, uidnewitem : UINT_PTR, lpnewitem : PCWSTR) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn CancelIoEx(hfile : HANDLE, lpoverlapped : LPOVERLAPPED) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn CloseHandle(hobject : HANDLE) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn ConnectNamedPipe(hnamedpipe : HANDLE, lpoverlapped : LPOVERLAPPED) -> BOOL);
@@ -7,9 +8,11 @@ windows_link::link!("kernel32.dll" "system" fn CreateEventW(lpeventattributes : 
 windows_link::link!("kernel32.dll" "system" fn CreateFileW(lpfilename : PCWSTR, dwdesiredaccess : DWORD, dwsharemode : DWORD, lpsecurityattributes : LPSECURITY_ATTRIBUTES, dwcreationdisposition : DWORD, dwflagsandattributes : DWORD, htemplatefile : HANDLE) -> HANDLE);
 windows_link::link!("kernel32.dll" "system" fn CreateMutexW(lpmutexattributes : LPSECURITY_ATTRIBUTES, binitialowner : BOOL, lpname : PCWSTR) -> HANDLE);
 windows_link::link!("kernel32.dll" "system" fn CreateNamedPipeW(lpname : PCWSTR, dwopenmode : DWORD, dwpipemode : DWORD, nmaxinstances : DWORD, noutbuffersize : DWORD, ninbuffersize : DWORD, ndefaulttimeout : DWORD, lpsecurityattributes : LPSECURITY_ATTRIBUTES) -> HANDLE);
+windows_link::link!("user32.dll" "system" fn CreatePopupMenu() -> HMENU);
 windows_link::link!("user32.dll" "system" fn CreateWindowExW(dwexstyle : DWORD, lpclassname : PCWSTR, lpwindowname : PCWSTR, dwstyle : DWORD, x : i32, y : i32, nwidth : i32, nheight : i32, hwndparent : HWND, hmenu : HMENU, hinstance : HINSTANCE, lpparam : LPVOID) -> HWND);
 windows_link::link!("user32.dll" "system" fn DefWindowProcW(hwnd : HWND, msg : UINT, wparam : WPARAM, lparam : LPARAM) -> LRESULT);
 windows_link::link!("user32.dll" "system" fn DestroyIcon(hicon : HICON) -> BOOL);
+windows_link::link!("user32.dll" "system" fn DestroyMenu(hmenu : HMENU) -> BOOL);
 windows_link::link!("user32.dll" "system" fn DestroyWindow(hwnd : HWND) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn DisconnectNamedPipe(hnamedpipe : HANDLE) -> BOOL);
 windows_link::link!("user32.dll" "system" fn DispatchMessageW(lpmsg : *const MSG) -> LRESULT);
@@ -23,12 +26,14 @@ windows_link::link!("user32.dll" "system" fn GetClassNameW(hwnd : HWND, lpclassn
 windows_link::link!("kernel32.dll" "system" fn GetCurrentPackageFullName(packagefullnamelength : *mut UINT32, packagefullname : PWSTR) -> LONG);
 windows_link::link!("kernel32.dll" "system" fn GetCurrentProcess() -> HANDLE);
 windows_link::link!("kernel32.dll" "system" fn GetCurrentThreadId() -> DWORD);
+windows_link::link!("user32.dll" "system" fn GetCursorPos(lppoint : LPPOINT) -> BOOL);
 windows_link::link!("user32.dll" "system" fn GetDisplayConfigBufferSizes(flags : UINT32, numpatharrayelements : *mut UINT32, nummodeinfoarrayelements : *mut UINT32) -> LONG);
 windows_link::link!("api-ms-win-shcore-scaling-l1-1-1.dll" "system" fn GetDpiForMonitor(hmonitor : HMONITOR, dpitype : MONITOR_DPI_TYPE, dpix : *mut UINT, dpiy : *mut UINT) -> HRESULT);
 windows_link::link!("user32.dll" "system" fn GetDpiForSystem() -> UINT);
 windows_link::link!("user32.dll" "system" fn GetDpiForWindow(hwnd : HWND) -> UINT);
 windows_link::link!("user32.dll" "system" fn GetForegroundWindow() -> HWND);
 windows_link::link!("kernel32.dll" "system" fn GetLastError() -> DWORD);
+windows_link::link!("user32.dll" "system" fn GetMessageW(lpmsg : LPMSG, hwnd : HWND, wmsgfiltermin : UINT, wmsgfiltermax : UINT) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn GetModuleHandleW(lpmodulename : PCWSTR) -> HMODULE);
 windows_link::link!("user32.dll" "system" fn GetMonitorInfoW(hmonitor : HMONITOR, lpmi : LPMONITORINFO) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn GetNamedPipeClientProcessId(pipe : HANDLE, clientprocessid : PULONG) -> BOOL);
@@ -38,19 +43,33 @@ windows_link::link!("user32.dll" "system" fn GetSysColor(nindex : i32) -> DWORD)
 windows_link::link!("kernel32.dll" "system" fn GetSystemPowerStatus(lpsystempowerstatus : LPSYSTEM_POWER_STATUS) -> BOOL);
 windows_link::link!("user32.dll" "system" fn GetThreadDpiAwarenessContext() -> DPI_AWARENESS_CONTEXT);
 windows_link::link!("advapi32.dll" "system" fn GetTokenInformation(tokenhandle : HANDLE, tokeninformationclass : TOKEN_INFORMATION_CLASS, tokeninformation : LPVOID, tokeninformationlength : DWORD, returnlength : PDWORD) -> BOOL);
+windows_link::link!("kernel32.dll" "system" fn GetUserDefaultLocaleName(lplocalename : PWSTR, cchlocalename : i32) -> i32);
+#[cfg(target_arch = "x86")]
+windows_link::link!("user32.dll" "system" "GetWindowLongW" fn GetWindowLongPtrW(hwnd : HWND, nindex : i32) -> LONG);
+#[cfg(any(
+    target_arch = "aarch64",
+    target_arch = "arm64ec",
+    target_arch = "x86_64"
+))]
+windows_link::link!("user32.dll" "system" fn GetWindowLongPtrW(hwnd : HWND, nindex : i32) -> LONG_PTR);
 windows_link::link!("user32.dll" "system" fn GetWindowLongW(hwnd : HWND, nindex : i32) -> LONG);
 windows_link::link!("user32.dll" "system" fn GetWindowRect(hwnd : HWND, lprect : LPRECT) -> BOOL);
 windows_link::link!("user32.dll" "system" fn GetWindowThreadProcessId(hwnd : HWND, lpdwprocessid : LPDWORD) -> DWORD);
 windows_link::link!("user32.dll" "system" fn IsIconic(hwnd : HWND) -> BOOL);
 windows_link::link!("user32.dll" "system" fn IsWindowVisible(hwnd : HWND) -> BOOL);
 windows_link::link!("user32.dll" "system" fn IsZoomed(hwnd : HWND) -> BOOL);
+windows_link::link!("kernel32.dll" "system" fn K32GetProcessMemoryInfo(process : HANDLE, ppsmemcounters : PPROCESS_MEMORY_COUNTERS, cb : DWORD) -> BOOL);
+windows_link::link!("user32.dll" "system" fn KillTimer(hwnd : HWND, uidevent : UINT_PTR) -> BOOL);
 windows_link::link!("user32.dll" "system" fn LoadIconW(hinstance : HINSTANCE, lpiconname : PCWSTR) -> HICON);
 windows_link::link!("kernel32.dll" "system" fn LocalFree(hmem : HLOCAL) -> HLOCAL);
 windows_link::link!("user32.dll" "system" fn MonitorFromWindow(hwnd : HWND, dwflags : DWORD) -> HMONITOR);
+windows_link::link!("ole32.dll" "system" fn OleInitialize(pvreserved : LPVOID) -> HRESULT);
+windows_link::link!("ole32.dll" "system" fn OleUninitialize());
 windows_link::link!("kernel32.dll" "system" fn OpenProcess(dwdesiredaccess : DWORD, binherithandle : BOOL, dwprocessid : DWORD) -> HANDLE);
 windows_link::link!("advapi32.dll" "system" fn OpenProcessToken(processhandle : HANDLE, desiredaccess : DWORD, tokenhandle : PHANDLE) -> BOOL);
 windows_link::link!("user32.dll" "system" fn PeekMessageW(lpmsg : LPMSG, hwnd : HWND, wmsgfiltermin : UINT, wmsgfiltermax : UINT, wremovemsg : UINT) -> BOOL);
 windows_link::link!("user32.dll" "system" fn PostMessageW(hwnd : HWND, msg : UINT, wparam : WPARAM, lparam : LPARAM) -> BOOL);
+windows_link::link!("user32.dll" "system" fn PostQuitMessage(nexitcode : i32));
 windows_link::link!("user32.dll" "system" fn QueryDisplayConfig(flags : UINT32, numpatharrayelements : *mut UINT32, patharray : *mut DISPLAYCONFIG_PATH_INFO, nummodeinfoarrayelements : *mut UINT32, modeinfoarray : *mut DISPLAYCONFIG_MODE_INFO, currenttopologyid : *mut DISPLAYCONFIG_TOPOLOGY_ID) -> LONG);
 windows_link::link!("kernel32.dll" "system" fn QueryFullProcessImageNameW(hprocess : HANDLE, dwflags : DWORD, lpexename : PWSTR, lpdwsize : PDWORD) -> BOOL);
 windows_link::link!("kernel32.dll" "system" fn ReadFile(hfile : HANDLE, lpbuffer : LPVOID, nnumberofbytestoread : DWORD, lpnumberofbytesread : LPDWORD, lpoverlapped : LPOVERLAPPED) -> BOOL);
@@ -62,10 +81,22 @@ windows_link::link!("kernel32.dll" "system" fn ReleaseMutex(hmutex : HANDLE) -> 
 windows_link::link!("kernel32.dll" "system" fn ResetEvent(hevent : HANDLE) -> BOOL);
 windows_link::link!("shell32.dll" "system" fn SHQueryUserNotificationState(pquns : *mut QUERY_USER_NOTIFICATION_STATE) -> HRESULT);
 windows_link::link!("kernel32.dll" "system" fn SetEvent(hevent : HANDLE) -> BOOL);
+windows_link::link!("user32.dll" "system" fn SetForegroundWindow(hwnd : HWND) -> BOOL);
 windows_link::link!("user32.dll" "system" fn SetProcessDpiAwarenessContext(value : DPI_AWARENESS_CONTEXT) -> BOOL);
+windows_link::link!("user32.dll" "system" fn SetTimer(hwnd : HWND, nidevent : UINT_PTR, uelapse : UINT, lptimerfunc : TIMERPROC) -> UINT_PTR);
 windows_link::link!("user32.dll" "system" fn SetWinEventHook(eventmin : DWORD, eventmax : DWORD, hmodwineventproc : HMODULE, pfnwineventproc : WINEVENTPROC, idprocess : DWORD, idthread : DWORD, dwflags : DWORD) -> HWINEVENTHOOK);
+#[cfg(target_arch = "x86")]
+windows_link::link!("user32.dll" "system" "SetWindowLongW" fn SetWindowLongPtrW(hwnd : HWND, nindex : i32, dwnewlong : LONG) -> LONG);
+#[cfg(any(
+    target_arch = "aarch64",
+    target_arch = "arm64ec",
+    target_arch = "x86_64"
+))]
+windows_link::link!("user32.dll" "system" fn SetWindowLongPtrW(hwnd : HWND, nindex : i32, dwnewlong : LONG_PTR) -> LONG_PTR);
+windows_link::link!("shell32.dll" "system" fn ShellExecuteW(hwnd : HWND, lpoperation : PCWSTR, lpfile : PCWSTR, lpparameters : PCWSTR, lpdirectory : PCWSTR, nshowcmd : INT) -> HINSTANCE);
 windows_link::link!("shell32.dll" "system" fn Shell_NotifyIconW(dwmessage : DWORD, lpdata : PNOTIFYICONDATAW) -> BOOL);
 windows_link::link!("user32.dll" "system" fn SystemParametersInfoW(uiaction : UINT, uiparam : UINT, pvparam : PVOID, fwinini : UINT) -> BOOL);
+windows_link::link!("user32.dll" "system" fn TrackPopupMenuEx(hmenu : HMENU, uflags : UINT, x : i32, y : i32, hwnd : HWND, lptpm : LPTPMPARAMS) -> BOOL);
 windows_link::link!("user32.dll" "system" fn TranslateMessage(lpmsg : *const MSG) -> BOOL);
 windows_link::link!("user32.dll" "system" fn UnhookWinEvent(hwineventhook : HWINEVENTHOOK) -> BOOL);
 windows_link::link!("user32.dll" "system" fn UnregisterClassW(lpclassname : PCWSTR, hinstance : HINSTANCE) -> BOOL);
@@ -385,6 +416,7 @@ pub const GUID_POWER_SAVING_STATUS: GUID = GUID {
     data3: 0x4ace,
     data4: [172, 119, 254, 204, 237, 46, 238, 165],
 };
+pub const GWLP_USERDATA: i32 = -21;
 pub const GWL_EXSTYLE: i32 = -20;
 pub type HANDLE = *mut core::ffi::c_void;
 pub type HBRUSH = *mut HBRUSH__;
@@ -455,8 +487,10 @@ pub struct HWND__ {
 }
 pub const IDI_APPLICATION: PCSTR = 32512 as _;
 pub const INFINITE: u32 = 4294967295;
+pub type INT = i32;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub type LONG = i32;
+pub type LONG_PTR = isize;
 pub type LPARAM = isize;
 pub type LPCGUID = *const GUID;
 pub type LPCRECT = *const RECT;
@@ -465,9 +499,11 @@ pub type LPDWORD = *mut u32;
 pub type LPMONITORINFO = *mut MONITORINFO;
 pub type LPMSG = *mut MSG;
 pub type LPOVERLAPPED = *mut OVERLAPPED;
+pub type LPPOINT = *mut POINT;
 pub type LPRECT = *mut RECT;
 pub type LPSECURITY_ATTRIBUTES = *mut SECURITY_ATTRIBUTES;
 pub type LPSYSTEM_POWER_STATUS = *mut SYSTEM_POWER_STATUS;
+pub type LPTPMPARAMS = *mut TPMPARAMS;
 pub type LPVOID = *mut core::ffi::c_void;
 pub type LRESULT = isize;
 #[repr(C)]
@@ -477,6 +513,13 @@ pub struct LUID {
     pub HighPart: LONG,
 }
 pub const MDT_EFFECTIVE_DPI: MONITOR_DPI_TYPE = 0;
+pub const MF_CHECKED: i32 = 8;
+pub const MF_ENABLED: i32 = 0;
+pub const MF_GRAYED: i32 = 1;
+pub const MF_POPUP: i32 = 16;
+pub const MF_SEPARATOR: i32 = 2048;
+pub const MF_STRING: i32 = 0;
+pub const MF_UNCHECKED: i32 = 0;
 pub const MOD_ALT: i32 = 1;
 pub const MOD_CONTROL: i32 = 2;
 pub const MOD_NOREPEAT: i32 = 16384;
@@ -705,6 +748,36 @@ impl Default for POWERBROADCAST_SETTING {
         unsafe { core::mem::zeroed() }
     }
 }
+pub type PPROCESS_MEMORY_COUNTERS = *mut PROCESS_MEMORY_COUNTERS;
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct PROCESS_MEMORY_COUNTERS {
+    pub cb: DWORD,
+    pub PageFaultCount: DWORD,
+    pub PeakWorkingSetSize: SIZE_T,
+    pub WorkingSetSize: SIZE_T,
+    pub QuotaPeakPagedPoolUsage: SIZE_T,
+    pub QuotaPagedPoolUsage: SIZE_T,
+    pub QuotaPeakNonPagedPoolUsage: SIZE_T,
+    pub QuotaNonPagedPoolUsage: SIZE_T,
+    pub PagefileUsage: SIZE_T,
+    pub PeakPagefileUsage: SIZE_T,
+}
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct PROCESS_MEMORY_COUNTERS_EX {
+    pub cb: DWORD,
+    pub PageFaultCount: DWORD,
+    pub PeakWorkingSetSize: SIZE_T,
+    pub WorkingSetSize: SIZE_T,
+    pub QuotaPeakPagedPoolUsage: SIZE_T,
+    pub QuotaPagedPoolUsage: SIZE_T,
+    pub QuotaPeakNonPagedPoolUsage: SIZE_T,
+    pub QuotaNonPagedPoolUsage: SIZE_T,
+    pub PagefileUsage: SIZE_T,
+    pub PeakPagefileUsage: SIZE_T,
+    pub PrivateUsage: SIZE_T,
+}
 pub const PROCESS_QUERY_LIMITED_INFORMATION: i32 = 4096;
 pub type PSECURITY_DESCRIPTOR = *mut core::ffi::c_void;
 pub type PSID = *mut core::ffi::c_void;
@@ -762,8 +835,10 @@ impl Default for SID_AND_ATTRIBUTES {
         unsafe { core::mem::zeroed() }
     }
 }
+pub type SIZE_T = usize;
 pub const SPI_GETCLIENTAREAANIMATION: i32 = 4162;
 pub const SPI_GETHIGHCONTRAST: i32 = 66;
+pub const SW_SHOWNORMAL: i32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SYSTEM_POWER_STATUS {
@@ -774,6 +849,8 @@ pub struct SYSTEM_POWER_STATUS {
     pub BatteryLifeTime: DWORD,
     pub BatteryFullLifeTime: DWORD,
 }
+pub type TIMERPROC =
+    Option<unsafe extern "system" fn(param0: HWND, param1: UINT, param2: UINT_PTR, param3: DWORD)>;
 pub type TOKEN_INFORMATION_CLASS = i32;
 pub const TOKEN_QUERY: i32 = 8;
 #[repr(C)]
@@ -781,12 +858,24 @@ pub const TOKEN_QUERY: i32 = 8;
 pub struct TOKEN_USER {
     pub User: SID_AND_ATTRIBUTES,
 }
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct TPMPARAMS {
+    pub cbSize: UINT,
+    pub rcExclude: RECT,
+}
+pub const TPM_BOTTOMALIGN: i32 = 32;
+pub const TPM_LEFTALIGN: i32 = 0;
+pub const TPM_NONOTIFY: i32 = 128;
+pub const TPM_RETURNCMD: i32 = 256;
+pub const TPM_RIGHTBUTTON: i32 = 2;
 pub const TokenUser: TOKEN_INFORMATION_CLASS = 1;
 pub type UCHAR = u8;
 pub type UINT = u32;
 pub type UINT16 = u16;
 pub type UINT32 = u32;
 pub type UINT64 = u64;
+pub type UINT_PTR = usize;
 pub type ULONG_PTR = usize;
 pub const WAIT_FAILED: DWORD = 4294967295;
 pub const WAIT_OBJECT_0: NTSTATUS = 0x0_u32 as _;
@@ -806,15 +895,23 @@ pub type WINEVENTPROC = Option<
 pub const WINEVENT_OUTOFCONTEXT: i32 = 0;
 pub const WINEVENT_SKIPOWNPROCESS: i32 = 2;
 pub const WM_APP: i32 = 32768;
+pub const WM_CLOSE: i32 = 16;
 pub const WM_CONTEXTMENU: i32 = 123;
+pub const WM_DESTROY: i32 = 2;
+pub const WM_DISPLAYCHANGE: i32 = 126;
 pub const WM_DWMCOLORIZATIONCOLORCHANGED: i32 = 800;
+pub const WM_ENDSESSION: i32 = 22;
 pub const WM_HOTKEY: i32 = 786;
 pub const WM_LBUTTONUP: i32 = 514;
+pub const WM_NULL: i32 = 0;
 pub const WM_POWERBROADCAST: i32 = 536;
+pub const WM_QUERYENDSESSION: i32 = 17;
+pub const WM_QUIT: i32 = 18;
 pub const WM_RBUTTONUP: i32 = 517;
 pub const WM_SETTINGCHANGE: i32 = 26;
 pub const WM_SYSCOLORCHANGE: i32 = 21;
 pub const WM_THEMECHANGED: i32 = 794;
+pub const WM_TIMER: i32 = 275;
 pub const WM_USER: i32 = 1024;
 #[repr(C)]
 #[derive(Clone, Copy)]

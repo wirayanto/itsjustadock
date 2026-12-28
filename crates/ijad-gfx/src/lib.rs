@@ -97,13 +97,13 @@ pub use warp::{
 };
 #[cfg(windows)]
 pub use warp::{WarpRenderer, render_scene_warp};
+#[cfg(windows)]
+pub use window::{ComposedOverlayWindow, OverlayWindow, dwm_flush};
 pub use window::{
     HitTestDecision, HitTestPolicy, OverlayWindowConfig, OverlayWindowStyles,
     WIN32_DWMWA_USE_HOSTBACKDROPBRUSH, WIN32_WS_EX_NOACTIVATE, WIN32_WS_EX_NOREDIRECTIONBITMAP,
     WIN32_WS_EX_TOOLWINDOW, WIN32_WS_EX_TOPMOST, WIN32_WS_EX_TRANSPARENT, WIN32_WS_POPUP,
 };
-#[cfg(windows)]
-pub use window::{OverlayWindow, dwm_flush};
 
 /// Semantic crate version reported by the workspace.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -99,13 +99,14 @@ pub use ipc::{NamedPipeClient, NamedPipeConnection, NamedPipeServer, NamedPipeSh
 #[cfg(windows)]
 pub use lifecycle::{
     AutoStartManager, MsixStartupTask, RegistryAutoStart, SingleInstanceGuard, SingleInstanceLock,
-    current_package_full_name, detect_packaging,
+    StaApartmentGuard, current_package_full_name, current_process_memory_stats,
+    current_user_locale_name, detect_packaging,
 };
 pub use lifecycle::{
     AutoStartState, DEFAULT_MSIX_STARTUP_TASK_ID, DEFAULT_RUN_REGISTRY_SUBKEY,
     DEFAULT_RUN_VALUE_NAME, MAX_MUTEX_NAME_LEN, PORTABLE_FLAG_FILE, PackagingKind,
-    SINGLE_INSTANCE_MUTEX_PREFIX, build_run_command_line, classify_packaging, mutex_name_for_sid,
-    validate_mutex_name,
+    ProcessMemoryStats, SINGLE_INSTANCE_MUTEX_PREFIX, build_run_command_line, classify_packaging,
+    mutex_name_for_sid, normalize_locale_tag, validate_mutex_name,
 };
 pub use observer::{
     DEFAULT_IGNORED_WINDOW_CLASSES, DESKTOP_SHELL_CLASSES, DWM_CLOAKED_APP_BIT,
@@ -139,15 +140,18 @@ pub use raii::{WaitOutcome, catch_ffi_panic};
 pub use security::{SecurityDescriptor, current_user_ipc_endpoint, current_user_sid};
 pub use security::{canonicalize_sid, owner_only_sddl_for_sid};
 pub use shell::{
-    DEFAULT_TRAY_CALLBACK_MESSAGE, HotkeyConflictInfo, TASKBAR_CREATED_MESSAGE_NAME,
-    TRAY_TOOLTIP_CAPACITY, TrayCallbackEvent, TrayCallbackKind, TrayIconConfig, WIN32_MOD_ALT,
-    WIN32_MOD_CONTROL, WIN32_MOD_NOREPEAT, WIN32_MOD_SHIFT, WIN32_MOD_WIN, Win32HotkeyChord,
-    map_key_name_to_vk, translate_hotkey_binding,
+    CoreHostEvent, CoreLoopControl, DEBUG_HUD_TIMER_ID, DEFAULT_TRAY_CALLBACK_MESSAGE,
+    HotkeyConflictInfo, SMOKE_EXIT_TIMER_ID, TASKBAR_CREATED_MESSAGE_NAME, TRAY_TOOLTIP_CAPACITY,
+    TrayCallbackEvent, TrayCallbackKind, TrayIconConfig, TrayMenuItem, WIN32_MOD_ALT,
+    WIN32_MOD_CONTROL, WIN32_MOD_NOREPEAT, WIN32_MOD_SHIFT, WIN32_MOD_WIN, WM_APP_APPEARANCE,
+    WM_APP_QUIT, WM_APP_TRAY, WM_APP_WAKE, Win32HotkeyChord, map_key_name_to_vk,
+    translate_hotkey_binding,
 };
 #[cfg(windows)]
 pub use shell::{
-    HotkeyRegistration, HotkeyRegistry, RegisteredHotkey, RegistryInsertStatus, TrayIcon,
-    register_taskbar_created_message,
+    CoreHostWakeHandle, CoreMessageHost, HotkeyRegistration, HotkeyRegistry, OwnedMenu,
+    RegisteredHotkey, RegistryInsertStatus, TrayIcon, open_directory_in_explorer,
+    register_taskbar_created_message, show_popup_menu,
 };
 pub use wide::{
     extract_command_line_executable, format_win32_command_line, from_wide_null_terminated,
